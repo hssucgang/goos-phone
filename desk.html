@@ -236,17 +236,138 @@ td .btn.sm { white-space: nowrap; }
 .top > .btns { flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 1100px) { .top { align-items: flex-start; } .top > .btns { justify-content: flex-start; width: 100%; } }
 a.golink{color:#2E5BFF;font-weight:600;text-decoration:none}a.golink:hover{text-decoration:underline}
+/* ================================================================
+   3.99.205 - "alive" layer: motion that explains what happened (a page
+   slides in, a drawer slides out, numbers count up, a saved thing pops a
+   toast), a dark theme, and tidier layouts. Everything respects the
+   computer's "reduce motion" setting. Layout rules above still hold.
+   ================================================================ */
+:root { --ease: cubic-bezier(.2,.8,.2,1); --glow: 0 10px 30px -14px rgba(46,91,255,.45); }
+@keyframes gUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes gFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gSlide { from { transform: translateX(40px); opacity: .0; } to { transform: none; opacity: 1; } }
+@keyframes gShimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+@keyframes gPop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes gToast { from { transform: translateY(16px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(24,182,216,.45); } 50% { box-shadow: 0 0 0 6px rgba(24,182,216,0); } }
+.main > * { animation: gUp .38s var(--ease) both; }
+.main > *:nth-child(2) { animation-delay: .04s; } .main > *:nth-child(3) { animation-delay: .08s; }
+.main > *:nth-child(4) { animation-delay: .12s; } .main > *:nth-child(5) { animation-delay: .16s; }
+.main > *:nth-child(n+6) { animation-delay: .2s; }
+.kpis > .kpi { animation: gUp .45s var(--ease) both; }
+.kpis > .kpi:nth-child(2) { animation-delay: .06s; } .kpis > .kpi:nth-child(3) { animation-delay: .12s; } .kpis > .kpi:nth-child(4) { animation-delay: .18s; }
+h1 { background: linear-gradient(90deg, var(--navy) 0%, #2E5BFF 70%, #18B6D8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.drawer h1 { background: none; color: var(--navy); }
+.card { transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s; }
+.card.kpi.click:hover, .ocard:hover { transform: translateY(-2px); box-shadow: var(--glow); }
+.kpi { overflow: hidden; }
+.kpi::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(24,182,216,.14), transparent 70%); pointer-events: none; }
+.kpis > .kpi:nth-child(4n+2)::after { background: radial-gradient(circle, rgba(109,91,255,.14), transparent 70%); }
+.kpis > .kpi:nth-child(4n+3)::after { background: radial-gradient(circle, rgba(227,154,18,.16), transparent 70%); }
+.kpis > .kpi:nth-child(4n+4)::after { background: radial-gradient(circle, rgba(19,138,94,.14), transparent 70%); }
+.btn { transition: transform .08s, background .15s, color .15s, border-color .15s, box-shadow .15s; position: relative; overflow: hidden; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn .rip { position: absolute; border-radius: 50%; transform: scale(0); background: rgba(255,255,255,.55); animation: gRip .5s linear; pointer-events: none; }
+.btn:not(.dark) .rip { background: rgba(46,91,255,.18); }
+@keyframes gRip { to { transform: scale(4); opacity: 0; } }
+.nav { transition: background .15s, padding-left .15s, color .15s; }
+.slist .nav:hover { padding-left: 26px; }
+.nav.on > span:first-child { animation: gPop .35s var(--ease); display: inline-block; }
+tr.click td { transition: background .12s; }
+tr.click:hover td:first-child { box-shadow: inset 3px 0 0 var(--cyan); }
+.card table thead th, .card table tr:first-child th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+th.gsort { cursor: pointer; user-select: none; }
+th.gsort:hover { color: var(--blue); }
+th.gsort[data-dir="1"]::after { content: " \25B2"; font-size: 9px; } th.gsort[data-dir="-1"]::after { content: " \25BC"; font-size: 9px; }
+.gfilter { margin: 0 0 8px; padding: 7px 11px; border: 1px solid var(--edge); border-radius: 8px; width: min(320px, 100%); background: #FBFDFF; }
+/* loading: shimmer instead of "Getting..." */
+.skel { display: flex; flex-direction: column; gap: 14px; }
+.skel .sk { border-radius: 12px; background: linear-gradient(90deg, #E6ECF5 0%, #F5F8FC 40%, #E6ECF5 80%); background-size: 800px 100%; animation: gShimmer 1.2s linear infinite; }
+.skel .sk.t { height: 34px; width: 38%; } .skel .sk.k { height: 96px; } .skel .sk.b { height: 260px; }
+.skel .row4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.skel .msg { color: var(--muted); font-size: 12px; letter-spacing: .4px; }
+/* drawer slides in */
+.drawer-bg { animation: gFade .2s ease both; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.drawer { animation: gSlide .28s var(--ease) both; }
+.drawer .btns { position: sticky; bottom: -24px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 30%); padding: 14px 0 6px; }
+/* the title bar sits above the panels so its Actions menu opens over them */
+.top { position: relative; z-index: 6; }
+/* filters: one tidy bar */
+.form.fil { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
+.form.fil .fl { min-width: 0; }
+/* action menu (pages with many buttons) */
+.gmenu { position: relative; display: inline-block; }
+.gmenu-list { position: absolute; right: 0; top: calc(100% + 6px); min-width: 240px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 18px 40px -18px rgba(11,20,38,.45); padding: 6px; z-index: 8; display: none; animation: gUp .18s var(--ease); }
+.gmenu.open .gmenu-list { display: block; }
+.gmenu-list button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: var(--ink); }
+.gmenu-list button:hover { background: #F1F7FE; color: var(--blue); }
+.gmenu-list button.dng { color: var(--red); }
+/* toasts */
+.toasts { position: fixed; right: 18px; bottom: 70px; display: flex; flex-direction: column; gap: 10px; z-index: 30; pointer-events: none; }
+.toast { pointer-events: auto; min-width: 260px; max-width: 420px; background: #0E1A33; color: #fff; border-radius: 12px; padding: 12px 16px 12px 44px; position: relative;
+  box-shadow: 0 14px 34px -14px rgba(0,0,0,.6); animation: gToast .3s var(--ease) both; font-size: 13px; line-height: 1.4; }
+.toast::before { content: "\2713"; position: absolute; left: 14px; top: 11px; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #fff; font-size: 12px;
+  display: flex; align-items: center; justify-content: center; animation: gPop .4s var(--ease) .1s both; }
+.toast.bad::before { content: "!"; background: var(--red); }
+.toast.out { transition: opacity .3s, transform .3s; opacity: 0; transform: translateY(8px); }
+.confetti { position: fixed; width: 8px; height: 12px; z-index: 31; pointer-events: none; border-radius: 2px; }
+/* command palette */
+.kbar-bg { position: fixed; inset: 0; background: rgba(11,20,38,.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 40; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; animation: gFade .15s; }
+.kbar { width: min(620px, 92vw); background: #fff; border-radius: 16px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.55); overflow: hidden; animation: gUp .2s var(--ease); border-top: 4px solid var(--cyan); }
+.kbar input { width: 100%; border: 0; border-bottom: 1px solid var(--line); padding: 16px 18px; font-size: 16px; outline: none; }
+.kbar ul { list-style: none; margin: 0; padding: 6px; max-height: 52vh; overflow-y: auto; }
+.kbar li { padding: 10px 12px; border-radius: 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; }
+.kbar li .ic { width: 22px; text-align: center; color: var(--cyan); } .kbar li .sc { margin-left: auto; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.kbar li.on { background: linear-gradient(90deg, rgba(46,91,255,.12), rgba(24,182,216,.04)); color: var(--blue); }
+.kbar .hint { padding: 8px 16px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); display: flex; gap: 14px; }
+.kbtn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 4px 0 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid #2A4170; background: rgba(255,255,255,.04); color: #C6D2E6; cursor: pointer; font-size: 12px; }
+.kbtn:hover { background: rgba(24,182,216,.12); color: #fff; }
+.kbtn kbd { margin-left: auto; font-family: inherit; font-size: 10px; border: 1px solid #2A4170; border-radius: 5px; padding: 1px 5px; color: #7FD8EC; }
+.hello { display: flex; align-items: center; gap: 10px; }
+.hello .sun { font-size: 22px; display: inline-block; animation: gPop .6s var(--ease); }
+.nav .n { animation: gPulse 2.4s ease-in-out infinite; }
+/* dark theme */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { --ground: #0A1222; --panel: #111C33; --ink: #E6EDF8; --muted: #93A3BD; --line: #22324F; --soft: #16243F; --edge: #2C4066; --navy: #E6EDF8;
+  background-color: #0A1222; color: var(--ink);
+  background-image: linear-gradient(rgba(24,182,216,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(24,182,216,.05) 1px, transparent 1px); }
+html[data-theme="dark"] .card, html[data-theme="dark"] .drawer, html[data-theme="dark"] .gmenu-list, html[data-theme="dark"] .kbar, html[data-theme="dark"] .ocard { background: #111C33; color: var(--ink); }
+html[data-theme="dark"] h1 { background: linear-gradient(90deg, #FFFFFF 0%, #8FB0FF 60%, #4FD6F2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-theme="dark"] .drawer h1, html[data-theme="dark"] .kpi .v, html[data-theme="dark"] h2 { color: #E6EDF8; }
+html[data-theme="dark"] .btn, html[data-theme="dark"] .chip, html[data-theme="dark"] .search, html[data-theme="dark"] .fl input, html[data-theme="dark"] .fl select,
+html[data-theme="dark"] .fl textarea, html[data-theme="dark"] .gfilter, html[data-theme="dark"] .kbar input, html[data-theme="dark"] select, html[data-theme="dark"] input { background: #0E182C; color: var(--ink); border-color: var(--edge); }
+html[data-theme="dark"] .btn.dark { background: linear-gradient(180deg, #3D6BFF, #2A50E6); color: #fff; }
+html[data-theme="dark"] .chip.on { background: #2E5BFF; }
+html[data-theme="dark"] th { color: #9DB3D6; border-bottom-color: #2C4066; } html[data-theme="dark"] td { border-top-color: #1E2D4A; }
+html[data-theme="dark"] .card table thead th, html[data-theme="dark"] .card table tr:first-child th { background: #111C33; }
+html[data-theme="dark"] tr.click:hover td, html[data-theme="dark"] .list li.click:hover, html[data-theme="dark"] .gmenu-list button:hover { background: #172645; }
+html[data-theme="dark"] .col { background: #0E182C; }
+html[data-theme="dark"] .alert { background: #2A1418; border-color: #5A2730; color: #FFB4AB; }
+html[data-theme="dark"] .ok { background: #0F2A22; border-color: #1E5A45; color: #8CE3C0; }
+html[data-theme="dark"] .pill { background: #1B2A55; color: #A9BEFF; border-color: #2C4380; }
+html[data-theme="dark"] .pill.g { background: #0F2A22; color: #8CE3C0; border-color: #1E5A45; }
+html[data-theme="dark"] .pill.o { background: #2E2210; color: #FFC979; border-color: #5C4217; }
+html[data-theme="dark"] .pill.r { background: #2A1418; color: #FFB4AB; border-color: #5A2730; }
+html[data-theme="dark"] .drawer .btns { background: linear-gradient(180deg, rgba(17,28,51,0), #111C33 30%); }
+html[data-theme="dark"] .skel .sk { background: linear-gradient(90deg, #16243F 0%, #1E2F52 40%, #16243F 80%); background-size: 800px 100%; }
+html[data-theme="dark"] .frame, html[data-theme="dark"] iframe { background: #fff; }
+html[data-theme="dark"] [style*="#8E2A14"], html[data-theme="dark"] [style*="var(--red)"], html[data-theme="dark"] .err { color: #FF9C90 !important; }
+html[data-theme="dark"] [style*="#2E7D4F"], html[data-theme="dark"] [style*="var(--green)"] { color: #7EE2B8 !important; }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .kpi .v { font-size: 19px; } .toasts { left: 12px; right: 12px; } .toast { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.193) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.205) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.193'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.205'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -404,10 +525,321 @@ async function twoStep() {
   });
 }
 
+/* ---------------------------------------------------------------- the desktop's other pages (3.99.200)
+   GOOS answers every one of these with the same "page" shape - filters,
+   sections and actions - so one routine below draws all of them, and the
+   figures come from the desktop's own functions through the bridge. */
+var GEN = {tracker: 'tracker_page', itemtrack: 'itemtrack_page', toolmon: 'toolmon_page', equipset: 'equipset_page',
+  rmusage: 'rmusage_page', purchaseplan: 'purchaseplan_page', commsettings: 'commsettings_page', agentperf: 'agentperf_page',
+  outreach: 'outreach_page', company: 'company_page', books: 'books_page', settings: 'settings_page', trialrecipe: 'trial_page'};
+var GSEQ = 0;
+function gArgs() { try { return JSON.parse(decodeURIComponent(V.arg || '') || '{}') || {}; } catch (e) { return {}; } }
+function gFmt(v, f) {
+  if (v == null || v === '') return f === 'n' || f === 'm' ? '' : '-';
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (f === 'm') return money(v);
+  if (f === 'n') return isNaN(Number(v)) ? esc(v) : num(v);
+  if (f === 'd') return esc(day(v));
+  if (f === 'b') return '<b>' + esc(v) + '</b>';
+  if (f === 'pill') { var t = String(v).toLowerCase(); return '<span class="pill ' + (/(fail|off|out|overdue|draft|unpaid|dormant|never|reject|maybe)/.test(t) ? 'r' : /(pass|ok|in use|active|posted|paid|sure|released)/.test(t) ? 'g' : 'o') + '">' + esc(v) + '</span>'; }
+  return esc(v);
+}
+function gSections(P, root, ctx) {
+  return (P.note ? '<div class="mut" style="margin-bottom:8px">' + esc(P.note) + '</div>' : '') + (P.sections || []).map(function (s, si) {
+    if (s.kind === 'kpis') return '<div class="kpis">' + s.items.map(function (k) { return '<div class="card kpi"><div class="l">' + esc(k[0]) + '</div><div class="v">' + gFmt(k[1], k[3] || '') + '</div><div class="s">' + esc(k[2] || '') + '</div></div>'; }).join('') + '</div>';
+    if (s.kind === 'fields') return '<div class="card">' + (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') + '<table>' + s.items.map(function (x) { return '<tr><td class="mut" style="width:38%">' + esc(x[0]) + '</td><td>' + gFmt(x[1], x[2] || '') + '</td></tr>'; }).join('') + '</table></div>';
+    if (s.kind === 'text') return '<div class="card">' + (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') + (s.lines.length ? '<ul style="margin:0;padding-left:18px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '<div class="mut">Nothing to say.</div>') + '</div>';
+    if (s.kind === 'html') return '<div class="card">' + (s.title ? '<div class="row"><h2 style="margin:0">' + esc(s.title) + '</h2><button class="btn" data-gprint="' + si + '">Print</button></div>' : '') + '<iframe data-ghtml="' + si + '" style="width:100%;height:70vh;border:1px solid #D6DFEB;border-radius:8px;background:#fff"></iframe></div>';
+    var heads = s.cols.map(function (c) { return {t: c[1] || ' ', n: c[2] === 'n' || c[2] === 'm'}; });
+    return '<div class="card"><h2>' + esc(s.title || '') + '</h2>' + (s.note ? '<div class="mut" style="margin-bottom:6px">' + esc(s.note) + '</div>' : '') +
+      tbl(heads, s.rows.map(function (r, ri) { return '<tr' + (s.open ? ' class="click" data-gopen="' + si + ':' + ri + '"' : '') + '>' + s.cols.map(function (c) { return '<td' + (c[2] === 'n' || c[2] === 'm' ? ' class="n"' : '') + '>' + gFmt(r[c[0]], c[2]) + '</td>'; }).join('') + '</tr>'; }), 'Nothing here.') + '</div>';
+  }).join('');
+}
+function gWire(P, root, ctx) {
+  root.querySelectorAll('[data-ghtml]').forEach(function (f) { f.srcdoc = P.sections[+f.getAttribute('data-ghtml')].html || ''; });
+  root.querySelectorAll('[data-gprint]').forEach(function (b) { b.onclick = function () { var f = root.querySelector('[data-ghtml="' + b.getAttribute('data-gprint') + '"]'); try { f.contentWindow.print(); } catch (e) {} }; });
+  root.querySelectorAll('[data-gopen]').forEach(function (tr) { tr.onclick = function () {
+    var p = tr.getAttribute('data-gopen').split(':'), s = P.sections[+p[0]], r = s.rows[+p[1]];
+    var args = Object.assign({}, ctx.args || {}, {id: r[s.open_key]});
+    gDrawer(s.open, args, ctx.reload);
+  }; });
+  root.querySelectorAll('[data-gact]').forEach(function (b) { b.onclick = function () { var g = b.closest('.gmenu'); if (g) g.classList.remove('open'); gAction(P.actions[+b.getAttribute('data-gact')], ctx.reload, ctx.close); }; });
+  root.querySelectorAll('[data-gmenu]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); b.parentNode.classList.toggle('open'); }; });
+}
+function gActBtns(P, menu) {
+  var vis = (P.actions || []).map(function (a, i) { return [a, i]; }).filter(function (x) { return !(x[0].owner && S.role !== 'CEO'); });
+  function btn(x) { var a = x[0]; return '<button class="btn' + (a.fields.length && !a.danger ? ' dark' : '') + '" data-gact="' + x[1] + '"' + (a.danger ? ' style="color:#8E2A14"' : '') + '>' + esc(a.label) + '</button>'; }
+  if (!menu || vis.length <= 3) return vis.map(btn).join(' ');
+  /* 3.99.205 - many buttons: the first two stay, the rest go in one menu
+     (they crowded the title before) */
+  var lead = vis.filter(function (x) { return !x[0].danger; }).slice(0, 2), rest = vis.filter(function (x) { return lead.indexOf(x) < 0; });
+  return lead.map(btn).join(' ') + ' <span class="gmenu"><button class="btn" type="button" data-gmenu="1">Actions \u25be</button><div class="gmenu-list">' +
+    rest.map(function (x) { return '<button type="button" data-gact="' + x[1] + '"' + (x[0].danger ? ' class="dng"' : '') + '>' + esc(x[0].label) + '</button>'; }).join('') + '</div></span>';
+}
+async function pageGen(view) {
+  var A = gArgs(), P;
+  bwait('Getting ' + (NAV.filter(function (n) { return n[0] === view; })[0] || ['', 'the page'])[1] + ' from GOOS...');
+  try { P = await bcall(GEN[view], A); } catch (e) { if (e.message !== 'signin') $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div><div><button class="btn" id="again">Try again</button></div>'; if ($('again')) $('again').onclick = function () { go(view, V.arg); }; return; }
+  var f = (P.filters || []).map(function (x) { return gInput(x, 'gf-' + x.k); }).join('');
+  $('main').innerHTML = head(esc(P.crumb), P.title, gActBtns(P, true)) +
+    (f ? '<div class="card"><div class="form fil">' + f + '</div><div class="btns"><button class="btn dark" id="gshow">Show</button></div></div>' : '') + gSections(P);
+  var reload = function () { go(view, V.arg); };
+  if ($('reload')) $('reload').onclick = reload;
+  if ($('gshow')) {
+    var apply = function () { var o = {}; (P.filters || []).forEach(function (x) { o[x.k] = gVal(x, 'gf-' + x.k); }); go(view, encodeURIComponent(JSON.stringify(o))); };
+    $('gshow').onclick = apply;
+    (P.filters || []).forEach(function (x) { var el = $('gf-' + x.k); if (x.type === 'select' || x.type === 'check' || x.type === 'month') el.onchange = apply; else el.onkeydown = function (e) { if (e.key === 'Enter') apply(); }; });
+  }
+  gWire(P, $('main'), {args: A, reload: reload});
+}
+function gInput(x, id) {
+  var w = x.wide ? ' style="grid-column:1/-1"' : '';
+  if (x.type === 'select') return '<label class="fl"' + w + '><span>' + esc(x.label) + '</span><select id="' + id + '">' + x.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(x.value) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  if (x.type === 'multi') return '<div style="grid-column:1/-1"><div class="mut">' + esc(x.label) + '</div><div id="' + id + '" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;margin-top:6px">' + x.options.map(function (o) { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="' + esc(o[0]) + '"' + ((x.value || []).indexOf(o[0]) >= 0 ? ' checked' : '') + '>' + esc(o[1]) + '</label>'; }).join('') + '</div></div>';
+  if (x.type === 'upload') return '<label class="fl" style="grid-column:1/-1"><span>' + esc(x.label) + '</span><input type="file" accept="' + esc(x.accept || '') + '" id="' + id + '"></label>';
+  if (x.type === 'file') return '<label class="fl" style="grid-column:1/-1"><span>' + esc(x.label) + '</span><input type="file" accept="image/png,image/jpeg,image/gif" id="' + id + '"></label>';
+  if (x.type === 'check') return '<label class="fl"' + w + '><span>' + esc(x.label) + '</span><input type="checkbox" id="' + id + '"' + (x.value ? ' checked' : '') + '></label>';
+  if (x.type === 'textarea') return '<label class="fl" style="grid-column:1/-1"><span>' + esc(x.label) + '</span><textarea id="' + id + '" rows="6">' + esc(x.value) + '</textarea></label>';
+  if (x.type === 'grid') return '<div style="grid-column:1/-1"><div class="mut">' + esc(x.label) + '</div><div id="' + id + '" class="ggrid"></div><button class="btn" id="' + id + '-add" type="button">+ Line</button> <span class="mut" id="' + id + '-tot"></span></div>';
+  return '<label class="fl"' + w + '><span>' + esc(x.label) + '</span><input id="' + id + '" type="' + (x.type === 'number' ? 'number" step="any' : x.type) + '" value="' + esc(x.value) + '"></label>';
+}
+function gGrid(x, id) {
+  var box = $(id), rows = (x.value || []).slice();
+  function cell(c, v, i, j) { var cid = id + '-' + i + '-' + j;
+    if (c[2] === 'select') return '<select style="width:100%;box-sizing:border-box" id="' + cid + '"><option value=""></option>' + c[3].map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    return '<input style="width:100%;box-sizing:border-box" id="' + cid + '" type="' + (c[2] === 'number' ? 'number" step="any' : 'text') + '" value="' + esc(v == null ? '' : v) + '">'; }
+  function read() { return rows.map(function (r, i) { var o = {}; x.cols.forEach(function (c, j) { var el = $(id + '-' + i + '-' + j); o[c[0]] = el ? el.value : ''; }); return o; }); }
+  function tot() { var d = 0, c = 0; read().forEach(function (r) { d += Number(r.debit || 0); c += Number(r.credit || 0); }); $(id + '-tot').textContent = 'Debit ' + money(d) + ' \u00b7 Credit ' + money(c) + (Math.abs(d - c) > 0.004 ? ' \u00b7 off by ' + money(d - c) : ' \u00b7 balanced'); }
+  function draw() { box.innerHTML = '<table style="width:100%;table-layout:fixed"><tr>' + x.cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') + '<th></th></tr>' + rows.map(function (r, i) { return '<tr>' + x.cols.map(function (c, j) { return '<td>' + cell(c, r[c[0]], i, j) + '</td>'; }).join('') + '<td><button class="btn" type="button" data-gdel="' + i + '">\u00d7</button></td></tr>'; }).join('') + '</table>';
+    box.querySelectorAll('[data-gdel]').forEach(function (b) { b.onclick = function () { rows = read(); rows.splice(+b.getAttribute('data-gdel'), 1); draw(); }; });
+    box.querySelectorAll('input,select').forEach(function (el) { el.oninput = tot; el.onchange = tot; }); tot(); }
+  $(id + '-add').onclick = function () { rows = read(); rows.push({}); draw(); };
+  draw();
+  box.gRead = read;
+}
+function gVal(x, id) {
+  var el = $(id); if (!el) return '';
+  if (x.type === 'check') return el.checked;
+  if (x.type === 'multi') return Array.prototype.slice.call(el.querySelectorAll('input:checked')).map(function (c) { return c.value; });
+  if (x.type === 'file' || x.type === 'upload') return el.gData || '';
+  if (x.type === 'grid') return el.gRead ? el.gRead().filter(function (r) { return Object.keys(r).some(function (k) { return String(r[k]).trim(); }); }) : [];
+  return el.value;
+}
+/* 3.99.202 - every page's remaining desktop buttons, behind "More tools" */
+var MORE = {accounting: 'more_accounting'};
+['orders', 'production', 'outreach', 'approvals', 'qa', 'company', 'customers', 'pricing', 'raw', 'finished', 'lots', 'collections', 'expenses', 'purchases', 'vendors', 'loans', 'pettycash', 'pettycash_commi', 'samples', 'quotes', 'recipedb', 'commission', 'agentperf', 'dashboard', 'docs', 'equipmon', 'toolmon', 'gold'].forEach(function (v) { MORE[v] = 'more_' + v; });
+function addMore(page) {
+  var fn = MORE[page], top = document.querySelector('#main .top .btns');
+  if (!fn || $('gmore') || !$('main')) return;
+  if (!top) { top = document.createElement('div'); top.className = 'btns'; top.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:8px'; $('main').insertBefore(top, $('main').firstChild); }
+  var b = document.createElement('button'); b.className = 'btn'; b.id = 'gmore'; b.textContent = 'More tools \u25be';
+  b.onclick = function () { gDrawer(fn, Object.assign({}, gArgs()), function () { go(V.page, V.arg); }); };
+  top.insertBefore(b, top.firstChild);
+}
+function gResult(d) {
+  if (!d || typeof d !== 'object') return false;
+  if (d.download) { d.download.forEach(function (f) { var bin = atob(f.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u8], {type: f.mime})), a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); }); return true; }
+  if (d.print) { var w = window.open('', '_blank'); if (w) { w.document.open(); w.document.write(d.print); w.document.close(); } else alert('Allow pop-ups for this site to open the document.'); return true; }
+  if (d.msg && String(d.msg).length <= 200 && String(d.msg).indexOf('\n') < 0) { uxToast(d.msg); return true; }
+  if (d.msg) { drawer(function (dr, close) { var u = 'gm' + (++GSEQ); dr.innerHTML = '<div class="row"><div><h1 style="font-size:22px">' + esc(d.title || 'Done') + '</h1></div><button class="btn" id="' + u + '">Close</button></div><div class="card" style="white-space:pre-wrap">' + esc(d.msg) + '</div>'; $(u).onclick = close; }); return true; }
+  return false;
+}
+function gDrawer(fn, args, reload) {
+  drawer(async function (dr, close) {
+    var P = await bcall(fn, args), u = 'gx' + (++GSEQ);
+    dr.innerHTML = '<div class="row"><div><div class="crumb">' + esc(P.crumb) + '</div><h1 style="font-size:22px">' + esc(P.title) + '</h1></div><button class="btn" id="' + u + '">Close</button></div>' +
+      gSections(P) + (P.actions && P.actions.length ? '<div class="btns">' + gActBtns(P) + '</div>' : '');
+    $(u).onclick = close;
+    gWire(P, dr, {args: args, reload: function () { close(); if (reload) reload(); }, close: close});
+  });
+}
+function gAction(a, reload, closeParent) {
+  var run = async function (btn, err, vals, closeMe) {
+    var args = Object.assign({}, a.args || {}, vals || {});
+    var d = await bact(btn, err, a.fn, args);
+    if (d === null) return;
+    if (gResult(d)) { if (closeMe) closeMe(); if (!d.download && !d.print && reload) reload(); return; }
+    if (d && d.sections) { if (closeMe) closeMe(); drawer(function (dr, close) { var u = 'gx' + (++GSEQ); dr.innerHTML = '<div class="row"><div><div class="crumb">' + esc(d.crumb) + '</div><h1 style="font-size:22px">' + esc(d.title) + '</h1></div><button class="btn" id="' + u + '">Close</button></div>' + gSections(d); $(u).onclick = close; gWire(d, dr, {}); }); return; }
+    if (closeMe) closeMe();
+    if (reload) reload();
+  };
+  if (!a.fields.length) {
+    if (a.confirm && !confirm(a.confirm)) return;
+    run(null, null, {}, null);
+    return;
+  }
+  drawer(function (dr, close) {
+    var u = 'ga' + (++GSEQ);
+    dr.innerHTML = '<div class="row"><div><h1 style="font-size:22px">' + esc(a.label) + '</h1></div><button class="btn" id="' + u + 'x">Close</button></div>' +
+      '<div class="form">' + a.fields.map(function (x) { return gInput(x, u + '-' + x.k); }).join('') + '</div><div class="err" id="' + u + 'e"></div><div class="btns"><button class="btn dark" id="' + u + 'g">' + esc(a.label.replace(/^\+ /, 'Add ')) + '</button></div>';
+    $(u + 'x').onclick = close;
+    a.fields.forEach(function (x) { if (x.type === 'grid') gGrid(x, u + '-' + x.k);
+      if (x.type === 'file' || x.type === 'upload') $(u + '-' + x.k).onchange = function () { var el = this, f = el.files[0]; el.gData = ''; el.gName = f ? f.name : '';
+        if (!f) return; if (f.size > 2 * 1024 * 1024) { $(u + 'e').textContent = 'That image is over 2 MB - please use a smaller one.'; el.value = ''; return; }
+        var rd = new FileReader(); rd.onload = function () { el.gData = rd.result; $(u + 'e').textContent = ''; }; rd.readAsDataURL(f); }; });
+    $(u + 'g').onclick = function () {
+      if (a.confirm && !confirm(a.confirm)) return;
+      var o = {}; a.fields.forEach(function (x) { o[x.k] = gVal(x, u + '-' + x.k); if (x.type === 'upload') o[x.k + '_name'] = $(u + '-' + x.k).gName || ''; });
+      if (a.fields.some(function (x) { return (x.type === 'file' || x.type === 'upload') && !o[x.k]; })) { $(u + 'e').textContent = 'Choose the image first.'; return; }
+      run(this, $(u + 'e'), o, function () { close(); if (closeParent) closeParent(); });
+    };
+  });
+}
+
+/* ---------------------------------------------------------------- the "alive" layer (3.99.205)
+   Watches what each page draws and adds to it: numbers that count up,
+   tables you can sort and filter, toasts, a command palette (Ctrl+K), a
+   dark theme and press ripples. Pages themselves are unchanged, so this
+   can never break one: every step here is optional decoration. */
+var UX = {busy: false};
+function uxTheme(t) {
+  if (t) { try { localStorage.setItem('goos_theme', t); } catch (e) {} }
+  var v = t; if (!v) { try { v = localStorage.getItem('goos_theme') || ''; } catch (e) { v = ''; } }
+  document.documentElement.setAttribute('data-theme', v === 'dark' ? 'dark' : 'light');
+  var b = $('uxtheme'); if (b) b.innerHTML = (v === 'dark' ? '\u2600 Light theme' : '\u263e Dark theme') + '<kbd>T</kbd>';
+}
+function uxCount(el) {
+  if (el.getAttribute('data-ux')) return; el.setAttribute('data-ux', '1');
+  var txt = el.textContent, m = txt.match(/-?[\d,]+(\.\d+)?/);
+  if (!m || txt.length > 28) return;
+  var end = Number(m[0].replace(/,/g, '')); if (!isFinite(end) || Math.abs(end) < 2) return;
+  var dec = (m[1] || '').length - 1; if (dec < 0) dec = 0;
+  var pre = txt.slice(0, m.index), post = txt.slice(m.index + m[0].length), t0 = null, dur = 700;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function step(ts) { if (t0 === null) t0 = ts; var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = pre + (end * e).toLocaleString('en-PH', {minimumFractionDigits: dec, maximumFractionDigits: dec}) + post;
+    if (p < 1) requestAnimationFrame(step); else el.textContent = txt; }
+  requestAnimationFrame(step);
+}
+function uxCellVal(td) {
+  var t = (td && td.textContent || '').trim(), n = t.replace(/[\u20b1,%\s]/g, '').replace(/^PHP/, '');
+  if (/^-?\d+(\.\d+)?$/.test(n)) return Number(n);
+  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t;
+  return t.toLowerCase();
+}
+function uxTable(tb) {
+  if (tb.getAttribute('data-ux')) return; tb.setAttribute('data-ux', '1');
+  var rows = Array.prototype.slice.call(tb.rows), head = rows[0];
+  if (!head || !head.querySelector('th') || rows.length < 3) return;
+  var body = rows.slice(1).filter(function (r) { return !r.querySelector('th'); });
+  if (body.length < 2) return;
+  Array.prototype.forEach.call(head.cells, function (th, ci) {
+    if (!th.textContent.trim()) return;
+    th.classList.add('gsort'); th.title = 'Click to sort';
+    th.onclick = function (ev) {
+      ev.stopPropagation();
+      var dir = th.getAttribute('data-dir') === '1' ? -1 : 1;
+      Array.prototype.forEach.call(head.cells, function (x) { x.removeAttribute('data-dir'); });
+      th.setAttribute('data-dir', String(dir));
+      var live = Array.prototype.slice.call(tb.rows).slice(1).filter(function (r) { return !r.querySelector('th'); });
+      live.sort(function (a, b) { var x = uxCellVal(a.cells[ci]), y = uxCellVal(b.cells[ci]);
+        return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+      var par = live[0].parentNode; live.forEach(function (r) { par.appendChild(r); });
+    };
+  });
+  if (body.length >= 10) {
+    var card = tb.closest('.card'); if (!card || card.querySelector('.search, .gfilter')) return;
+    var f = document.createElement('input'); f.className = 'gfilter'; f.placeholder = '\u2315  Filter these ' + body.length + ' rows...';
+    tb.parentNode.insertBefore(f, tb);
+    f.oninput = function () { var q = f.value.trim().toLowerCase();
+      Array.prototype.forEach.call(tb.rows, function (r, i) { if (i === 0 || r.querySelector('th')) return;
+        r.style.display = !q || r.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; }); };
+  }
+}
+function uxScan(root) {
+  root = root || document;
+  root.querySelectorAll('.kpi .v').forEach(uxCount);
+  root.querySelectorAll('.card table, .drawer table').forEach(uxTable);
+  var e = root.querySelector && root.querySelector('#main > .empty');
+  if (e && /Loading|Getting|from GOOS/.test(e.textContent) && !e.getAttribute('data-ux')) {
+    e.setAttribute('data-ux', '1'); var msg = e.textContent;
+    e.className = 'skel'; e.innerHTML = '<div class="sk t"></div><div class="row4"><div class="sk k"></div><div class="sk k"></div><div class="sk k"></div><div class="sk k"></div></div><div class="sk b"></div><div class="msg">' + esc(msg) + '</div>';
+  }
+  var side = document.querySelector('.me');
+  if (side && !$('uxk')) {
+    var k = document.createElement('button'); k.id = 'uxk'; k.className = 'kbtn'; k.innerHTML = '\u2315 Jump to anything<kbd>Ctrl K</kbd>';
+    k.onclick = uxPalette; side.insertBefore(k, side.firstChild);
+    var t = document.createElement('button'); t.id = 'uxtheme'; t.className = 'kbtn';
+    t.onclick = function () { uxTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); };
+    side.insertBefore(t, k.nextSibling); uxTheme();
+  }
+}
+function uxToast(msg, bad) {
+  var box = document.querySelector('.toasts'); if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); }
+  var t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg; box.appendChild(t);
+  t.onclick = function () { t.remove(); };
+  setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 350); }, bad ? 7000 : 4200);
+  if (!bad && /recorded|posted|saved|approved|released|sent|queued|moved to the compiler|done/i.test(msg)) uxConfetti();
+}
+function uxConfetti() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cols = ['#18B6D8', '#2E5BFF', '#6D5BFF', '#E39A12', '#138A5E'], x0 = innerWidth - 180, y0 = innerHeight - 110;
+  for (var i = 0; i < 26; i++) (function (i) {
+    var c = document.createElement('div'); c.className = 'confetti'; c.style.background = cols[i % cols.length];
+    c.style.left = x0 + 'px'; c.style.top = y0 + 'px'; document.body.appendChild(c);
+    var a = Math.random() * Math.PI - Math.PI, v = 4 + Math.random() * 6, vx = Math.cos(a) * v, vy = Math.sin(a) * v - 3, x = 0, y = 0, r = 0, n = 0;
+    (function fly() { n++; vy += 0.25; x += vx; y += vy; r += 12; c.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg)'; c.style.opacity = String(1 - n / 70);
+      if (n < 70) requestAnimationFrame(fly); else c.remove(); })();
+  })(i);
+}
+function uxPalette() {
+  if (document.querySelector('.kbar-bg')) return;
+  var items = NAV.filter(function (n) { return RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || can(n[0])); })
+    .map(function (n) { return {ic: n[2], t: n[1], s: (n[3] || 'Home').toLowerCase(), run: function () { go(n[0]); }}; });
+  if (MORE[V.page]) items.unshift({ic: '\u2699', t: 'More tools on this page', s: 'this page', run: function () { var b = $('gmore'); if (b) b.click(); }});
+  items.push({ic: '\u21bb', t: 'Refresh this page', s: 'action', run: function () { go(V.page, V.arg); }});
+  items.push({ic: '\u263e', t: 'Switch light / dark theme', s: 'action', run: function () { uxTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }});
+  items.push({ic: '\u21a9', t: 'Sign out', s: 'action', run: function () { signOut(); }});
+  var bg = document.createElement('div'); bg.className = 'kbar-bg';
+  bg.innerHTML = '<div class="kbar"><input placeholder="Where to? Type a page or an action..."><ul></ul><div class="hint"><span>\u2191\u2193 move</span><span>Enter open</span><span>Esc close</span></div></div>';
+  document.body.appendChild(bg);
+  var inp = bg.querySelector('input'), ul = bg.querySelector('ul'), sel = 0, shown = [];
+  function close() { bg.remove(); }
+  function draw() { var q = inp.value.trim().toLowerCase();
+    shown = items.filter(function (x) { if (!q) return true; var h = (x.t + ' ' + x.s).toLowerCase(), j = 0;
+      for (var i = 0; i < h.length && j < q.length; i++) if (h[i] === q[j]) j++; return j === q.length; }).slice(0, 40);
+    if (sel >= shown.length) sel = 0;
+    ul.innerHTML = shown.map(function (x, i) { return '<li data-i="' + i + '" class="' + (i === sel ? 'on' : '') + '"><span class="ic">' + x.ic + '</span>' + esc(x.t) + '<span class="sc">' + esc(x.s) + '</span></li>'; }).join('') || '<li>No match</li>';
+    ul.querySelectorAll('li[data-i]').forEach(function (li) { li.onclick = function () { var x = shown[+li.getAttribute('data-i')]; close(); x.run(); };
+      li.onmousemove = function () { if (sel !== +li.getAttribute('data-i')) { sel = +li.getAttribute('data-i'); draw(); } }; });
+    var on = ul.querySelector('li.on'); if (on && on.scrollIntoView) on.scrollIntoView({block: 'nearest'}); }
+  inp.oninput = function () { sel = 0; draw(); };
+  inp.onkeydown = function (e) {
+    if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shown.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === 'Enter' && shown[sel]) { var x = shown[sel]; close(); x.run(); }
+    else if (e.key === 'Escape') close(); };
+  bg.onclick = function (e) { if (e.target === bg) close(); };
+  draw(); inp.focus();
+}
+document.addEventListener('keydown', function (e) {
+  var tag = (e.target && e.target.tagName) || '', typing = /INPUT|TEXTAREA|SELECT/.test(tag);
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); if (S && S.token) uxPalette(); return; }
+  if (e.key === 'Escape') { var d = document.querySelectorAll('.drawer-bg'); if (d.length) { d[d.length - 1].remove(); return; }
+    var g = document.querySelector('.gmenu.open'); if (g) g.classList.remove('open'); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/') { var s = document.querySelector('#main .search, #main .gfilter'); if (s) { e.preventDefault(); s.focus(); } }
+  else if ((e.key === 't' || e.key === 'T') && S && S.token) uxTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+document.addEventListener('pointerdown', function (e) {
+  var b = e.target.closest && e.target.closest('.btn'); if (!b || b.disabled) return;
+  var r = b.getBoundingClientRect(), s = Math.max(r.width, r.height), sp = document.createElement('span');
+  sp.className = 'rip'; sp.style.width = sp.style.height = s + 'px'; sp.style.left = (e.clientX - r.left - s / 2) + 'px'; sp.style.top = (e.clientY - r.top - s / 2) + 'px';
+  b.appendChild(sp); setTimeout(function () { sp.remove(); }, 520);
+});
+document.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('.gmenu'))) document.querySelectorAll('.gmenu.open').forEach(function (g) { g.classList.remove('open'); }); });
+(function () {
+  uxTheme();
+  var pend = false;
+  new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; try { uxScan(document); } catch (er) {} }); })
+    .observe(document.body, {childList: true, subtree: true});
+})();
+
 /* ---------------------------------------------------------------- frame */
 var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
   ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
-  ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'], ['accounting', 'Accounting', '\u2211', 'MANAGEMENT'],
+  ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'], ['accounting', 'Accounting', '\u2211', 'MANAGEMENT'], ['books', 'Books & Statements', '\u2263', 'MANAGEMENT'],
   ['expenses', 'Expenses', '\u2296', 'MANAGEMENT'], ['purchases', 'Purchases', '\u229e', 'MANAGEMENT'],
   ['vendors', 'Vendor Info', '\u2637', 'MANAGEMENT'], ['loans', 'Loans', '\u25f4', 'MANAGEMENT'],
   ['collections', 'Collections', '\u20b1', 'MANAGEMENT'],
@@ -417,18 +849,26 @@ var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
   ['trialrecipe', 'Trial Recipe', '\u2697', 'MANUFACTURING'], ['recipedb', 'Standardized Recipes', '\u2263', 'MANUFACTURING'],
   ['production', 'Schedule Production', '\u2699', 'MANUFACTURING'], ['opex', 'OPEX', '\u229e', 'MANUFACTURING'],
   ['qa', 'QA Database', '\u2714', 'QUALITY ASSURANCE'], ['gold', 'Gold Standards', '\u2605', 'QUALITY ASSURANCE'],
+  ['release', 'Batch Release', '\u2714', 'QUALITY ASSURANCE'],
+  ['tracker', 'Batch Tracker', '\u2316', 'QUALITY ASSURANCE'], ['itemtrack', 'Product Tracker', '\u2316', 'QUALITY ASSURANCE'],
   ['equipmon', 'Equipment & Tools', '\u2744', 'QUALITY ASSURANCE'],
-  ['raw', 'Raw Materials', '\u2749', 'INVENTORY MANAGEMENT'], ['finished', 'Finished Goods', '\u25d3', 'INVENTORY MANAGEMENT'],
-  ['lots', 'Lots & Expiry', '\u25d4', 'INVENTORY MANAGEMENT'],
+  ['toolmon', 'Tools Monitoring', '\u2697', 'QUALITY ASSURANCE'], ['capa', 'Issues & CAPA', '\u26a0', 'QUALITY ASSURANCE'],
+  ['equipset', 'Tools & Equipment Settings', '\u2699', 'QUALITY ASSURANCE'],
+  ['raw', 'Raw Materials', '\u2749', 'INVENTORY MANAGEMENT'], ['rmusage', 'Usage & Forecast', '\u2197', 'INVENTORY MANAGEMENT'], ['finished', 'Finished Goods', '\u25d3', 'INVENTORY MANAGEMENT'],
+  ['lots', 'Lots & Expiry', '\u25d4', 'INVENTORY MANAGEMENT'], ['purchaseplan', 'Purchase Plan', '\u229e', 'INVENTORY MANAGEMENT'],
+  ['wastage', 'Wastage', '\u2672', 'INVENTORY MANAGEMENT'],
   ['quotes', 'Sales Quotations', '\u270e', 'SALES DEPARTMENT'], ['customers', 'Customer Info', '\u2637', 'SALES DEPARTMENT'],
   ['prospects', 'Prospects', '\u2691', 'SALES DEPARTMENT'], ['travel', 'Travel Report', '\u2708', 'SALES DEPARTMENT'],
-  ['commission', 'Commission', '\u2211', 'SALES DEPARTMENT'],
-  ['docs', 'Documentation', '\u2630', 'DOCUMENTATION']];
+  ['agentperf', 'Agent Performance', '\u2605', 'SALES DEPARTMENT'], ['commission', 'Commission', '\u2211', 'SALES DEPARTMENT'],
+  ['commsettings', 'Commission Settings', '\u2699', 'SALES DEPARTMENT'], ['outreach', 'Outreach', '\u2709', 'MARKETING'],
+  ['docs', 'Documentation', '\u2630', 'DOCUMENTATION'], ['company', 'Company Info', '\u2302', 'ADMIN'], ['settings', 'General Settings', '\u2699', 'ADMIN']];
+/* pages switched off in GOOS are off here too */
+var RETIRED = ["purchaseplan", "wastage", "release", "capa"];
 /* the sidebar is the desktop's: the same sections, names and order, each a
    fold-out list, with the section colours (3.99.169) */
-var SECT = ['', 'MANAGEMENT', 'OFFICE ADMINISTRATION', 'COMMISSARY ADMINISTRATION', 'MANUFACTURING', 'QUALITY ASSURANCE', 'INVENTORY MANAGEMENT', 'SALES DEPARTMENT', 'DOCUMENTATION'];
+var SECT = ['', 'MANAGEMENT', 'OFFICE ADMINISTRATION', 'COMMISSARY ADMINISTRATION', 'MANUFACTURING', 'QUALITY ASSURANCE', 'INVENTORY MANAGEMENT', 'SALES DEPARTMENT', 'MARKETING', 'DOCUMENTATION', 'ADMIN'];
 var SECT_COL = {'': '#8C9BE0', 'MANAGEMENT': '#D9A441', 'OFFICE ADMINISTRATION': '#8C9BE0', 'COMMISSARY ADMINISTRATION': '#4CAF7D', 'MANUFACTURING': '#E07A62',
-  'QUALITY ASSURANCE': '#3FB59D', 'INVENTORY MANAGEMENT': '#A58BD6', 'SALES DEPARTMENT': '#4FB3C2', 'DOCUMENTATION': '#6F9BE0'};
+  'QUALITY ASSURANCE': '#3FB59D', 'INVENTORY MANAGEMENT': '#A58BD6', 'SALES DEPARTMENT': '#4FB3C2', 'MARKETING': '#D97FB0', 'DOCUMENTATION': '#6F9BE0', 'ADMIN': '#8C9BE0'};
 /* 3.99.161 - the phone app's screens GOOS Web has not rebuilt yet open the
    phone's own screen inside this page, signed in, so everything the phone
    does is here too. One by one they are rebuilt in the web's own layout. */
@@ -436,7 +876,7 @@ var EMBEDDED = {advisor: 1};
 function frame(inner) {
   var openS = {}; try { openS = JSON.parse(localStorage.getItem('goos_web_open') || '{}'); } catch (e) {}
   var nav = SECT.map(function (sec) {
-    var items = NAV.filter(function (n) { return n[3] === sec && (n[0] === 'dashboard' || n[0] === 'docs' || can(n[0])); });
+    var items = NAV.filter(function (n) { return n[3] === sec && RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || can(n[0])); });
     if (!items.length) return '';
     var here = items.some(function (n) { return n[0] === V.page; }), isOpen = !sec || here || openS[sec];
     var list = items.map(function (n) {
@@ -503,6 +943,10 @@ async function go(page, arg) {
     else if (page === 'quotes') await pageQuotes();
     else if (page === 'production') await pageProduction();
     else if (page === 'delmap') await pageDelmap();
+    else if (page === 'wastage') await pageWastage();
+    else if (page === 'release') await pageRelease();
+    else if (page === 'capa') await pageCapa();
+    else if (GEN[page]) await pageGen(page);
     else if (page === 'prospects') await pageProspects();
     else if (page === 'travel') await pageTravel();
     else if (page === 'vendors') await pageVendors();
@@ -529,6 +973,7 @@ async function go(page, arg) {
   var la = $('la-new'); if (la) la.onclick = function () { openLotAdjust(''); };
   var ec = $('ec'); if (ec) ec.onclick = function () { openCustomer(V.arg); };
   wire($('main'));
+  addMore(page);
 }
 
 /* ---------------------------------------------------------------- order buckets */
@@ -597,7 +1042,7 @@ async function pageDashboard() {
     '<div class="card"><h2>Today\'s deliveries</h2><ul class="list">' + todayH + '</ul></div></div>' +
     '<div class="grid2"><div class="card"><h2>Lots expiring soon</h2><ul class="list">' + lotH + '</ul></div>' +
     '<div class="card"><h2>In GOOS right now</h2><div>' + (online || '<span class="mut">Nobody else.</span>') + '</div>' +
-    '<p class="mut" style="margin-top:16px">Payments and approvals can be done here. Printing, payroll and stock changes stay in desktop GOOS for now.</p></div></div>';
+    '<p class="mut" style="margin-top:16px">Payments, approvals, printing and the stock tools are all here - each page has More tools with the rest of its desktop buttons. Payroll stays in desktop GOOS for now.</p></div></div>';
 }
 
 /* ---------------------------------------------------------------- orders board */
@@ -643,7 +1088,7 @@ async function pageOrders() {
           '</td><td class="n">' + money(r.total) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">' + (showPaid ? 'Nothing dispatched in the last 60 days.' : 'Nothing dispatched is still owed.') + '</div>') + '</div>' +
     section('Cancelled', 'kept for the record - not part of the pipeline (last 30 days)', ['Order', 'Delivery', 'Customer', 'Total'], canc,
       function (r) { return [esc(r.reference), deliv(r), cust(r), money(r.total)]; }, 'No cancelled orders.') +
-    '<div class="foot">Printing order slips and DRs, editing a draft\'s items, voiding (CEO) and deleting stay in GOOS on the laptop. Each step here is carried out by an open GOOS laptop with the desktop\'s own stock and LOT rules.</div>';
+    '<div class="foot">Order slips, DRs, emailing a DR, voiding (CEO) and deleting are under More tools. To change a draft\'s items, delete the draft and enter it again. Each step here is carried out by an open GOOS laptop with the desktop\'s own stock and LOT rules.</div>';
   if ($('new-ord')) $('new-ord').onclick = openNewOrder;
   $('showpaid').onchange = function () { try { localStorage.setItem('goos_web_showpaid', this.checked ? '1' : '0'); } catch (e) {} go('orders', V.arg); };
   document.querySelectorAll('[data-agent]').forEach(function (el) { el.onclick = function () { V.agent = el.getAttribute('data-agent'); go('orders', V.arg); }; });
@@ -781,7 +1226,7 @@ async function pageLots() {
   }).join('');
   var banner = off.length ? '<div class="alert"><b>' + off.length + ' product(s): the total and the lots do not agree</b> - ' +
     off.slice(0, 4).map(function (x) { return esc(x[0]) + ' (total ' + num(x[1]) + ', lots ' + num(x[2]) + ')'; }).join(', ') + (off.length > 4 ? ' ...' : '') +
-    '. Fix it in desktop GOOS: GOOS clean-up \u203a Make totals match the lots.</div>' : (fg.length ? '<div class="ok">Every product total matches its lots.</div>' : '');
+    '. Fix it under More tools \u203a GOOS clean-up \u203a Make totals match the lots.</div>' : (fg.length ? '<div class="ok">Every product total matches its lots.</div>' : '');
   var jobsL = can('lots') || can('finished') ? await webJobs('lotadj', 'Your LOT adjustments') : '';
   $('main').innerHTML = head('Inventory', 'Lots & Expiry', can('lots') || can('finished') ? '<button class="btn dark" id="la-new">+ Count / adjust by LOT</button>' : '') + jobsL + banner +
     '<div class="kpis">' + kpi('Bottles in lots', num(total), names.length + ' product(s)') + kpi('Expiring in 7 days', num(exp7), 'or already expired') +
@@ -1393,7 +1838,7 @@ async function pagePurchases() {
     [['', 'All (latest 120)'], ['open', 'Waiting for delivery'], ['unpaid', 'Not yet paid']].map(function (c) { return '<span class="chip' + (f === c[0] ? ' on' : '') + '" data-pf="' + c[0] + '">' + c[1] + '</span>'; }).join('') +
     '</div><input class="search" id="q" placeholder="Search supplier, item or reference" value="' + esc(V.q) + '"></div>' +
     '<table><tr><th>Date</th><th>Item / supplier</th><th class="n">Qty</th><th class="n">Total</th><th>Status</th></tr>' + (body || '<tr><td colspan="5" class="empty">Nothing matches.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:10px">Receiving adds the stock AND posts the bill to the books in one step, as on the desktop. Purchases of items bought to resell, extra fees and undoing a receipt stay in GOOS on the laptop.</div></div>';
+    '<div class="mut" style="margin-top:10px">Receiving adds the stock AND posts the bill to the books in one step, as on the desktop. Several items from one supplier (with fees and items bought to resell) and undoing a receipt are under More tools.</div></div>';
   $('npo').onclick = function () { openPurchase(null); };
   document.querySelectorAll('[data-pf]').forEach(function (el) { el.onclick = function () { go('purchases', el.getAttribute('data-pf')); }; });
   document.querySelectorAll('[data-po]').forEach(function (tr) { tr.onclick = function () {
@@ -1424,7 +1869,7 @@ function openPurchase(r) {
         (r ? '<button class="btn" id="po-rcv">Mark received</button>' : '') + '</div>';
     } else {
       h += '<div class="mut">' + esc(day(r.day)) + ' \u00b7 ' + esc(r.vendor || '-') + (r.reference ? ' \u00b7 ' + esc(r.reference) : '') + ' \u00b7 ' + num(r.qty) + ' ' + esc(r.uom) + ' at ' + money(r.unit_cost) + '</div>' +
-        '<div class="ok">Received - the stock and the bill are in. A received purchase is changed in GOOS on the laptop.</div>';
+        '<div class="ok">Received - the stock and the bill are in. To change it, undo the receipt under More tools.</div>';
       if (!r.paid_from) h += '<h2>Pay the supplier</h2><div class="form"><label class="fl"><span>Paid from</span><select id="po-paid">' + acctOpts + '</select></label>' + fld('Date paid', 'po-pday', d.today, 'date') + '</div>' +
         '<div class="err" id="po-err"></div><div class="btns"><button class="btn dark" id="po-pay">Record payment</button></div>';
     }
@@ -1500,17 +1945,19 @@ async function pageAccounting() {
       '<div class="card kpi click" data-go="orders" data-arg="owed"><div class="l">Accounts receivable</div><div class="v">' + money0(s.ar) + '</div><div class="s">' + s.ar_count + ' unpaid invoice(s) \u00b7 payables ' + money0(s.ap) + '</div></div></div>' +
       '<div class="card"><div class="row"><h2 style="margin:0">' + ({revenue: 'Revenue', net: 'Net income', ebitda: 'EBITDA'})[chartKey] + ' \u00b7 last 12 months</h2><span class="mut">Click a figure above to chart it</span></div>' +
         barsSvg(s.months || [], chartKey, chartKey === 'revenue' ? '#2F5DA8' : '#2E7D4F') + '</div>' +
-      '<div class="card"><h2>Cash per account</h2><div class="chips">' + (s.cash || []).map(function (c) { return '<span class="pill ' + (c.amount < 0 ? 'r' : 'y') + '" style="font-size:13px">' + esc(c.name) + ': ' + money(c.amount) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="card"><h2>Cash per account</h2><div class="mut" style="margin-bottom:6px">Click an account for its audit trail this month.</div><div class="chips">' + (s.cash || []).map(function (c) { return '<span class="pill click ' + (c.amount < 0 ? 'r' : 'y') + '" data-tr="bank:' + esc(c.code) + '" style="font-size:13px;cursor:pointer">' + esc(c.name) + ': ' + money(c.amount) + '</span>'; }).join('') + '</div></div>' +
       '<div class="grid2"><div class="card"><h2>Income statement \u00b7 ' + (per === 'ytd' ? 'year to date' : 'this month') + '</h2>' +
         lineTable(P.income, P.revenue, 'Revenue') + lineTable(P.cogs, P.cost_of_sales, 'Cost of sales') +
         '<table><tr><td><b>Gross profit</b></td><td class="n"><b>' + money(P.gross_profit) + '</b></td></tr></table>' + lineTable(P.opex, P.expenses, 'Operating expenses') +
         '<table><tr><td><b>Net income</b></td><td class="n"><b>' + money(P.net_income) + '</b></td></tr>' +
-        '<tr><td class="mut">EBITDA = net income + interest ' + money0(P.ebitda_parts.interest) + ' + income tax ' + money0(P.ebitda_parts.tax) + ' + depreciation ' + money0(P.ebitda_parts.da) + '</td><td class="n"><b>' + money(P.ebitda) + '</b></td></tr></table></div>' +
+        '<tr><td class="mut">EBITDA = net income + <a class="golink" href="#" data-tr="' + per + ':interest">interest ' + money0(P.ebitda_parts.interest) + '</a> + <a class="golink" href="#" data-tr="' + per + ':tax">income tax ' + money0(P.ebitda_parts.tax) + '</a> + <a class="golink" href="#" data-tr="' + per + ':da">depreciation ' + money0(P.ebitda_parts.da) + '</a></td><td class="n"><b>' + money(P.ebitda) + '</b></td></tr></table></div>' +
       '<div class="card"><h2>Balance sheet \u00b7 today</h2>' + (s.bs.balanced ? '' : '<div class="alert">The balance sheet does not balance - check the Trial Balance in GOOS.</div>') +
         lineTable(s.bs.assets, s.bs.total_assets, 'Total assets') + lineTable(s.bs.liabilities, s.bs.total_liabilities, 'Total liabilities') +
         lineTable(s.bs.equity.concat([{code: '', name: 'Earnings to date', amount: s.bs.retained}]), s.bs.total_equity, 'Total equity') + '</div></div>';
     document.querySelectorAll('[data-per]').forEach(function (el) { el.onclick = function () { go('accounting', el.getAttribute('data-per')); }; });
-    document.querySelectorAll('[data-ch]').forEach(function (el) { el.onclick = function () { V.chart = el.getAttribute('data-ch'); go('accounting', V.arg); }; });
+    document.querySelectorAll('[data-ch]').forEach(function (el) { el.onclick = function () { V.chart = el.getAttribute('data-ch'); V.trailOpen = per + ':' + ({revenue: 'rev', net: 'net', ebitda: 'ebitda'})[V.chart]; go('accounting', V.arg); }; });
+    document.querySelectorAll('[data-tr]').forEach(function (el) { el.onclick = function (e) { e.preventDefault(); acctTrail(el.getAttribute('data-tr')); }; });
+    if (V.trailOpen) { var k = V.trailOpen; V.trailOpen = ''; acctTrail(k); }
   }
   $('ac-ref').onclick = async function () {
     this.disabled = true; this.textContent = 'Working it out...';
@@ -1518,6 +1965,23 @@ async function pageAccounting() {
     V.jobsBusy = true; pollIfBusy('accounting', V.arg);
   };
   V.jobsBusy = !!r.busy; pollIfBusy('accounting', V.arg);
+}
+
+/* 3.99.197 - the audit trail behind a figure: every ledger line, what it
+   did to the figure, and a running total that ends at the figure */
+async function acctTrail(key) {
+  var r;
+  try { r = await wreq('acct', 'trail', key); } catch (e) { if (e.message !== 'signin') alert(e.message); return; }
+  var t = r.trail;
+  drawer(function (dr, close) {
+    var hd = '<div class="row"><div><div class="crumb">Accounting \u00b7 audit trail</div><h1 style="font-size:22px">' + esc(t ? t.title : 'Audit trail') + '</h1></div><button class="btn" id="dx">Close</button></div>';
+    if (!t) { dr.innerHTML = hd + '<div class="card empty">Not worked out yet - press "Get latest figures", then try again in a minute.</div>'; $('dx').onclick = close; return; }
+    var rows = (t.balance ? '<tr class="mut"><td colspan="6">Opening balance (before ' + esc(day(t.lo)) + ')</td><td class="n">' + money(t.opening) + '</td></tr>' : '') +
+      t.rows.map(function (x) { return '<tr><td style="white-space:nowrap">' + esc(day(x.date)) + '<br><span class="mut">' + esc(x.ref) + '</span></td><td>' + esc(x.memo) + '<br><span class="mut">' + esc(x.source) + ' \u00b7 ' + esc(x.by) + (x.at ? ' ' + esc(x.at) : '') + '</span></td><td class="mut">' + esc(x.code + ' ' + x.account) + '</td><td class="n">' + (x.debit ? money(x.debit) : '') + '</td><td class="n">' + (x.credit ? money(x.credit) : '') + '</td><td class="n"' + (x.effect < 0 && !t.balance ? ' style="color:#8E2A14"' : '') + '>' + money(x.effect) + '</td><td class="n"><b>' + money(x.running) + '</b></td></tr>'; }).join('');
+    dr.innerHTML = hd + '<div class="mut">' + esc(day(t.lo)) + ' to ' + esc(day(t.hi)) + ' \u00b7 ' + t.count + ' entr' + (t.count === 1 ? 'y' : 'ies') + ' \u00b7 the running total ends at <b>' + money(t.total) + '</b>, the figure on the page.' + (t.cut ? ' Showing the latest ' + t.rows.length + '; ' + t.cut + ' older are in the Journal in GOOS.' : '') + (t.box === 'ebitda' ? '<br>EBITDA counts every income and cost line except interest, income tax and depreciation (added back) and interest earned.' : '') + '</div>' +
+      '<div style="overflow:auto"><table><tr><th>Date</th><th>What it was</th><th style="white-space:nowrap">Account</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Effect</th><th class="n">Running</th></tr>' + (rows || '<tr><td colspan="7" class="empty">Nothing in the books behind this figure for the period.</td></tr>') + '</table></div>';
+    $('dx').onclick = close;
+  });
 }
 
 async function pageExpenses() {
@@ -1548,7 +2012,7 @@ function openExpense(r) {
     var h = '<div class="row"><div><div class="crumb">Expenses' + (r ? ' \u00b7 EXP-' + r.id : '') + '</div><h1 style="font-size:22px">' + (r ? esc(r.particulars) : 'New expense') + '</h1></div><button class="btn" id="dx">Close</button></div>';
     if (!L.cash.length) h += '<div class="alert">Open GOOS on a laptop once so the web learns the accounts, then try again.</div>';
     if (r && r.posted) {
-      h += '<div class="ok">In the ledger. A posted expense is not edited - post a correcting entry in GOOS on the laptop.</div><div class="mut">' + esc(day(r.day)) + ' \u00b7 ' + esc(r.account) + ' \u00b7 ' + money(r.amount) + (Number(r.vat) ? ' (VAT ' + money(r.vat) + ')' : '') + ' \u00b7 paid from ' + esc(r.paid_from) + '</div>';
+      h += '<div class="ok">In the ledger. A posted expense is not edited - post a correcting voucher in Books & Statements.</div><div class="mut">' + esc(day(r.day)) + ' \u00b7 ' + esc(r.account) + ' \u00b7 ' + money(r.amount) + (Number(r.vat) ? ' (VAT ' + money(r.vat) + ')' : '') + ' \u00b7 paid from ' + esc(r.paid_from) + '</div>';
       if ((L.equipment || []).length && !r.cap && !(L.equipment || []).some(function (a) { return a[0] === r.code; }))
         h += '<div class="card" style="margin-top:12px"><b>Was this equipment?</b><div class="mut">Move it to equipment: it stops counting as a cost of that month and is spread over its life as depreciation.</div><div class="form"><label class="fl"><span>Equipment account</span><select id="eq-acct">' + L.equipment.map(function (a) { return '<option value="' + esc(a[0]) + '">' + esc(a[0] + ' - ' + a[1]) + '</option>'; }).join('') + '</select></label>' + fld('Used for (months)', 'eq-life', '60', 'number', ' min="1" step="1"') + '</div><div class="err" id="eq-err"></div><div class="btns"><button class="btn" id="eq-go">Move to equipment</button></div></div>';
     } else {
@@ -1727,7 +2191,7 @@ async function pageQa() {
     '<table><tr><th>Produced</th><th>Product</th><th>LOT</th><th class="n">Brix</th><th class="n">pH</th><th class="n">SG</th><th>QA</th></tr>' + (list.map(function (r) {
       return '<tr><td>' + esc(day(r.day)) + '</td><td><b>' + esc(r.product) + '</b></td><td>' + esc(r.lot || '-') + '</td><td class="n">' + esc(r.brix || '-') + '</td><td class="n">' + esc(r.ph || '-') + '</td><td class="n">' + esc(r.sg || '-') + '</td>' +
         '<td>' + (r.done ? '<span class="pill g">Done</span>' + (r.qa_by ? ' <span class="mut">' + esc(r.qa_by) + '</span>' : '') : '<span class="pill o">Not finished</span>') + '</td></tr>'; }).join('') || '<tr><td colspan="7" class="empty">Nothing matches.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:10px">QA results are entered on the production tablet and in GOOS on the laptop; releases and overrides are signed in For Approval.</div></div>';
+    '<div class="mut" style="margin-top:10px">QA results come from the production tablet; adding and correcting them is under More tools. Releases and overrides are signed in For Approval.</div></div>';
   document.querySelectorAll('[data-qf]').forEach(function (el) { el.onclick = function () { go('qa', el.getAttribute('data-qf')); }; });
   var qi = $('q'), t = null;
   qi.oninput = function () { clearTimeout(t); t = setTimeout(function () { V.q = qi.value; var pos = qi.value.length; go('qa', V.arg).then(function () { var n = $('q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 300); };
@@ -1777,7 +2241,7 @@ async function pageTable(v) {
   $('main').innerHTML = head(cfg.sec, cfg.title) + extra +
     '<div class="card"><div class="row" style="margin-bottom:10px"><span class="mut">' + list.length + ' of ' + rows.length + '</span><input class="search" id="q" placeholder="Search" value="' + esc(V.q) + '"></div>' +
     '<table><tr>' + cfg.cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') + '</tr>' + (body || '<tr><td colspan="' + nc + '" class="empty">Nothing here.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:10px">Click a line to see everything on it. Adding and changing on this page is done in GOOS on the laptop for now.</div></div>';
+    '<div class="mut" style="margin-top:10px">Click a line to see everything on it. The page\'s other desktop buttons are under More tools.</div></div>';
   document.querySelectorAll('[data-row]').forEach(function (tr) { tr.onclick = function () { showRecord(cfg.title, rows[Number(tr.getAttribute('data-row'))]); }; });
   var qi = $('q'), t = null;
   qi.oninput = function () { clearTimeout(t); t = setTimeout(function () { V.q = qi.value; var pos = qi.value.length; go(v, '').then(function () { var n = $('q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 300); };
@@ -1810,7 +2274,7 @@ async function pageSamples() {
     '<table><tr><th>Ref</th><th>Date</th><th>Kind</th><th>For</th><th>Item</th><th class="n">Qty</th><th>LOT</th><th>Status</th></tr>' + (list.map(function (r) {
       return '<tr><td>' + esc(r.reference) + '</td><td>' + esc(r.req_date) + '</td><td>' + esc(SRR_K[r.kind] || r.kind) + '</td><td>' + esc(r.client) + '</td><td><b>' + esc(r.item) + '</b></td><td class="n">' + num(r.qty) + '</td><td>' + esc(r.lot || '-') + '</td>' +
         '<td><span class="pill ' + ({Approved: 'g', Rejected: 'r', Pending: 'o'}[r.status] || 'y') + '">' + esc(r.status) + '</span></td></tr>'; }).join('') || '<tr><td colspan="8" class="empty">Nothing here.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:10px">Each line waits in For Approval until QA or the CEO signs it; only then do stock, the LOT and the books move. Editing or deleting a waiting line is done in GOOS on the laptop.</div></div>';
+    '<div class="mut" style="margin-top:10px">Each line waits in For Approval until QA or the CEO signs it; only then do stock, the LOT and the books move. Withdrawing or deleting a line is under More tools.</div></div>';
   $('sr-s').onclick = function () { openSrr('sampling'); }; $('sr-r').onclick = function () { openSrr('retainer'); }; $('sr-p').onclick = function () { openSrr('replacement'); };
   document.querySelectorAll('[data-sk]').forEach(function (el) { el.onclick = function () { go('samples', el.getAttribute('data-sk')); }; });
   var qi = $('q'), t = null;
@@ -1880,7 +2344,7 @@ async function pagePetty(v) {
       return '<tr' + (d.ceo && !r.locked ? ' class="click" data-pc="' + r.id + '"' : '') + '><td>' + esc(r.entry_date) + '</td><td>' + esc(r.pcv || '-') + '</td><td>' + esc(r.particulars) + '</td>' +
         '<td class="n">' + (Number(r.cash_in) ? money(r.cash_in) : '') + '</td><td class="n">' + (Number(r.cash_out) ? money(r.cash_out) : '') + '</td><td>' + esc(r.init || '') + '</td>' +
         '<td>' + (r.locked ? '<span class="pill g">In the books</span>' : '') + '</td></tr>'; }).join('') || '<tr><td colspan="7" class="empty">No entries.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:10px">Cash In = replenishment or change returned. Cash Out = approved expense only - keep the receipt. Consolidating into the books, printing the sheet and deleting are done in GOOS on the laptop' + (d.ceo ? '; as CEO you can click an entry not yet in the books to change it.' : '.') + '</div></div>';
+    '<div class="mut" style="margin-top:10px">Cash In = replenishment or change returned. Cash Out = approved expense only - keep the receipt. Consolidating into the books, printing the sheet and deleting are under More tools' + (d.ceo ? '; as CEO you can click an entry not yet in the books to change it.' : '.') + '</div></div>';
   $('pc-new').onclick = function () { openPetty(null); };
   document.querySelectorAll('[data-pc]').forEach(function (tr) { tr.onclick = function () { openPetty(rows.filter(function (r) { return String(r.id) === tr.getAttribute('data-pc'); })[0]); }; });
   var qi = $('q'), t = null;
@@ -2768,7 +3232,7 @@ async function pageLoans() {
       return '<tr class="click" data-ln="' + l.id + '"' + (l.c.balance <= 0.009 ? ' style="background:#F1F7EE"' : (l.c.late ? ' style="background:#FBECE8"' : '')) + '><td><input type="radio" name="lsel" value="' + l.id + '"' + (String(V.lsel) === String(l.id) ? ' checked' : '') + '></td><td><b>' + esc(l.lender) + '</b></td><td>' + esc(l.kind) + '</td><td>' + esc(l.reference || '-') + '</td>' +
         '<td class="n">' + money(l.principal) + '</td><td class="n">' + money(l.interest_total) + '</td><td style="white-space:nowrap">' + esc(l.kind === V.lrev ? '-' : rateLabel(l)) + '</td><td class="n">' + money(l.c.total) + '</td><td class="n">' + money(l.c.paid) + '</td><td class="n"><b>' + money(l.c.balance) + '</b></td><td class="n">' + money(l.c.monthly) + '</td>' +
         '<td>' + (l.kind === V.lrev ? '-' : l.months + ' mo') + '</td><td>' + esc(l.c.next || '-') + '</td><td>' + st + '</td></tr>'; }).join('') || '<tr><td colspan="14" class="empty">No loans recorded. Adding them puts the balance owed onto the Balance Sheet, where it belongs.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:8px">Importing, exporting, &ldquo;Fix repeated payments&rdquo; and &ldquo;Remove money received&rdquo; stay in GOOS on the laptop.</div></div>';
+    '<div class="mut" style="margin-top:8px">Importing, exporting, &ldquo;Fix repeated payments&rdquo; and &ldquo;Remove money received&rdquo; are under More tools.</div></div>';
   document.querySelectorAll('input[name=lsel]').forEach(function (r) { r.onclick = function (e) { e.stopPropagation(); V.lsel = r.value; }; });
   document.querySelectorAll('[data-ln]').forEach(function (tr) { tr.onclick = function () { openLoan(rows.filter(function (l) { return String(l.id) === tr.getAttribute('data-ln'); })[0]); }; });
   var pick = function () { var l = rows.filter(function (x) { return String(x.id) === String(V.lsel); })[0]; if (!l) alert('Tick a loan first (the circle at the start of its row).'); return l; };
@@ -3116,7 +3580,7 @@ async function pageGold() {
         return '<tr><td>' + esc(m[1]) + '</td><td class="n">' + (s.target != null ? num(s.target) : '-') + '</td><td>' + num(s.ok_lo) + ' - ' + num(s.ok_hi) + '</td><td>' + num(s.warn_lo) + ' - ' + num(s.warn_hi) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">No standard set for this product yet.</td></tr>') + '</table>' +
       '<div class="mut" style="margin-top:8px">' + (['colour', 'texture', 'taste'].filter(function (k) { return notes[k]; }).map(function (k) { return k.charAt(0).toUpperCase() + k.slice(1) + ': ' + esc(notes[k]); }).concat(notes.notes ? [esc(notes.notes)] : []).join(' &nbsp;|&nbsp; ') || 'No reference notes for this product yet.') + '</div>'
       : '<div class="mut">A standard belongs to one variant - pick a product above (or click it in table 1).</div>') +
-      '<div class="mut" style="margin-top:6px">&ldquo;Suggest from my chosen batches&rdquo;, &ldquo;Set from process (2 SD)&rdquo; and &ldquo;Unify product names&rdquo; stay in GOOS on the laptop.</div></div>' +
+      '<div class="mut" style="margin-top:6px">&ldquo;Suggest from my chosen batches&rdquo;, &ldquo;Set from process (2 SD)&rdquo; and &ldquo;Unify product names&rdquo; are under More tools.</div></div>' +
     '<div class="card"><h2>3. Every batch - the study record</h2><table><tr><th>Date</th><th>Shift</th><th>Product</th><th>LOT</th><th class="n">Brix</th><th class="n">pH</th><th class="n">SG</th><th>Colour</th><th>Texture</th><th>Taste</th><th>QA by</th><th>Grade</th></tr>' +
       (recs.slice(0, 300).map(function (r) { var gc = {pass: 'g', warning: 'o', fail: 'r'}[r[11]] || '';
         return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1] || '-') + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td class="n">' + esc(r[4] || '-') + '</td><td class="n">' + esc(r[5] || '-') + '</td><td class="n">' + esc(r[6] || '-') + '</td><td>' + esc(r[7] || '-') + '</td><td>' + esc(r[8] || '-') + '</td><td>' + esc(r[9] || '-') + '</td><td>' + esc(r[10] || '-') + '</td><td><span class="pill ' + gc + '">' + esc(String(r[11]).replace('_', ' ')) + '</span></td></tr>'; }).join('') || '<tr><td colspan="12" class="empty">No batches recorded.</td></tr>') + '</table></div>';
@@ -3189,7 +3653,7 @@ async function pageEquipment() {
       '<table><tr><th>Date</th><th>Tool</th><th>Type</th><th>Standard</th><th>Reading</th><th>Standard lot</th><th>Grade</th><th>Officer</th><th>Remarks</th></tr>' + (rows.map(function (c) { return '<tr><td>' + esc(c.date) + '</td><td>' + esc(c.code) + '</td><td>' + esc(kl(c.kind)) + '</td><td>' + esc(c.std) + '</td><td>' + esc(c.reading) + '</td><td>' + esc(c.lot || '-') + '</td><td>' + gp(c.grade) + '</td><td>' + esc(c.officer) + '</td><td style="max-width:260px">' + esc(c.remarks) + '</td></tr>'; }).join('') || '<tr><td colspan="9" class="empty">No tool check this month yet.</td></tr>') + '</table></div>';
   }
   $('main').innerHTML = head('Quality assurance', 'Equipment & Tools', tab === 'register' && canReg ? '<button class="btn dark" id="eq-new">+ New equipment</button>' : '') + got[1] + laptopsNote(d.laptops) + bookNote(d, 'The equipment register') + tabs + html +
-    '<div class="mut">A saved reading is locked - the grade and remark are written by GOOS from the register\'s limits. Owner corrections, &ldquo;Batches affected&rdquo; and the monthly export stay in GOOS on the laptop.</div>';
+    '<div class="mut">A saved reading is locked - the grade and remark are written by GOOS from the register\'s limits. Owner corrections, &ldquo;Batches affected&rdquo; and the monthly export are under More tools.</div>';
   document.querySelectorAll('[data-et]').forEach(function (el) { el.onclick = function () { go('equipmon', el.getAttribute('data-et')); }; });
   if ($('em')) $('em').onchange = function () { V.emonth = this.value; go('equipmon', V.arg); };
   if ($('eq-new')) $('eq-new').onclick = function () { equipForm(null); };
@@ -3376,6 +3840,187 @@ function dmTemplates(tpls) {
     draw();
   });
 }
+/* ---------------------------------------------------------------- the web bridge (3.99.199)
+   A page asks the GOOS Server / an open laptop to run the desktop's OWN
+   function and waits for the answer - so the web shows exactly what the
+   desktop shows, from the same code. */
+async function bcall(fn, args) {
+  var r = await rpc('goos_m_call', {p_token: S.token, p_fn: fn, p_args: JSON.stringify(args || {})});
+  if (r && r.error === 'signin') { S.token = ''; save(); drawLogin('Please sign in again.'); throw new Error('signin'); }
+  if (!r || !r.ok) throw new Error((r && r.error) || 'GOOS could not do this.');
+  var t0 = Date.now(), wait = 350;
+  while (Date.now() - t0 < 90000) {
+    await new Promise(function (ok) { setTimeout(ok, wait); }); wait = Math.min(wait + 150, 1200);
+    var x = await rpc('goos_m_callres', {p_token: S.token, p_id: r.id});
+    if (x && x.error === 'signin') { S.token = ''; save(); drawLogin('Please sign in again.'); throw new Error('signin'); }
+    if (x && x.ok && (x.status === 'done' || x.status === 'failed')) {
+      var res = {}; try { res = JSON.parse(x.result || '{}'); } catch (e) { res = {error: 'Unreadable answer.'}; }
+      if (x.status === 'failed' || res.error) throw new Error(res.error || 'GOOS could not do this.');
+      return res.data;
+    }
+  }
+  throw new Error(r.laptops ? 'GOOS is taking long - try again in a moment.' : 'No GOOS laptop or GOOS Server is on - open GOOS on a laptop, then try again.');
+}
+function bwait(msg) { $('main').innerHTML = '<div class="card empty">' + esc(msg || 'Getting it from GOOS...') + '</div>'; }
+async function bact(btn, errEl, fn, args, after) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Working...'; }
+  try { var d = await bcall(fn, args); if (after) await after(d); return d; }
+  catch (e) { if (e.message !== 'signin') { if (errEl) errEl.textContent = e.message; else alert(e.message); } return null; }
+  finally { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t || btn.textContent; } }
+}
+function tbl(heads, rows, empty) {
+  return '<div style="overflow:auto"><table><tr>' + heads.map(function (h) { return '<th' + (h.n ? ' class="n"' : '') + '>' + esc(h.t || h) + '</th>'; }).join('') + '</tr>' +
+    (rows.join('') || '<tr><td colspan="' + heads.length + '" class="empty">' + esc(empty || 'Nothing here.') + '</td></tr>') + '</table></div>';
+}
+
+/* ---------------------------------------------------------------- Wastage */
+async function pageWastage() {
+  bwait('Getting the wastage log from GOOS...');
+  var month = V.arg || new Date().toISOString().slice(0, 7), d;
+  try { d = await bcall('wastage_page', {month: month}); } catch (e) { if (e.message !== 'signin') $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div>'; return; }
+  var s = d.summary || {}, live = (d.rows || []);
+  var br = Object.keys(s.by_reason || {}).map(function (k) { return [k, s.by_reason[k]]; }).sort(function (a, b) { return Math.abs(Number(b[1] && b[1].value || b[1])) - Math.abs(Number(a[1] && a[1].value || a[1])); });
+  var val = function (v) { return typeof v === 'object' && v ? (v.value != null ? v.value : v.amount) : v; };
+  $('main').innerHTML = head('Inventory Management', 'Wastage', '<input type="month" id="wm" value="' + esc(month) + '" style="margin-right:8px"><button class="btn dark" id="wnew">+ Record a loss</button>') +
+    '<div class="kpis">' + kpi('Lost this month', money0(s.total), (s.count || 0) + ' record(s)') +
+      kpi('Biggest reason', br.length ? esc(br[0][0]) : '-', br.length ? money0(val(br[0][1])) : '') +
+      kpi('Yield shortfall (6 mo.)', String((d.yield || []).length), 'production report(s) short') + '</div>' +
+    '<div class="grid2"><div class="card"><h2>By reason</h2>' + tbl(['Reason', {t: 'Value', n: 1}], br.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td class="n">' + money(val(x[1])) + '</td></tr>'; }), 'No losses this month.') + '</div>' +
+    '<div class="card"><h2>By item</h2>' + tbl(['Item', {t: 'Value', n: 1}], Object.keys(s.by_item || {}).map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="n">' + money(val(s.by_item[k])) + '</td></tr>'; }), 'No losses this month.') + '</div></div>' +
+    '<div class="card"><h2>Log \u00b7 ' + esc(month) + '</h2><div class="mut" style="margin-bottom:6px">Click a line to correct it - the first record is kept and the difference is moved, as on the desktop.</div>' +
+    tbl(['Date', 'Item', 'Lot', {t: 'Qty', n: 1}, 'Reason', {t: 'Value', n: 1}, 'By', 'Note'], live.map(function (r) {
+      var sup = r.corrected_by;
+      return '<tr class="click" data-w="' + r.id + '"' + (sup ? ' style="opacity:.55;text-decoration:line-through"' : '') + '><td>' + esc(day(r.loss_date || r.date)) + '</td><td><b>' + esc(r.item_name || '') + '</b><br><span class="mut">' + esc(r.kind === 'raw' ? 'Raw material' : 'Finished good') + '</span></td><td>' + esc(r.lot || '-') + '</td><td class="n">' + num(r.qty) + '</td><td>' + esc(r.reason || '') + '</td><td class="n">' + money(r.value) + '</td><td>' + esc(r.who || '-') + '</td><td class="mut">' + esc(r.note || '') + '</td></tr>'; }), 'Nothing recorded this month.') + '</div>';
+  $('wm').onchange = function () { go('wastage', this.value); };
+  $('wnew').onclick = function () { wastageForm(d); };
+  document.querySelectorAll('[data-w]').forEach(function (tr) { tr.onclick = function () { var r = live.filter(function (x) { return String(x.id) === tr.getAttribute('data-w'); })[0]; if (r && !r.corrected_by) wastageFix(r); }; });
+}
+function wastageForm(d) {
+  drawer(function (dr, close) {
+    var opts = function (k) { return (k === 'raw' ? d.raw : d.fg).map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + '</option>'; }).join(''); };
+    dr.innerHTML = '<div class="row"><div><div class="crumb">Wastage</div><h1 style="font-size:22px">Record a loss</h1></div><button class="btn" id="dx">Close</button></div>' +
+      '<div class="form"><label class="fl"><span>What was lost</span><select id="wk"><option value="fg">Finished good</option><option value="raw">Raw material</option></select></label>' +
+      '<label class="fl"><span>Item</span><select id="wi">' + opts('fg') + '</select></label>' + fld('Quantity', 'wq', '', 'number', ' step="any" min="0"') +
+      '<label class="fl"><span>Reason</span><select id="wr">' + d.reasons.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+      fld('Date', 'wd', new Date().toISOString().slice(0, 10), 'date') + fld('LOT (if known)', 'wl', '') + fld('Note', 'wn', '') + '</div>' +
+      '<div class="mut">The loss is taken out of stock once, exactly as the desktop does.</div><div class="err" id="werr"></div><div class="btns"><button class="btn dark" id="wgo">Record</button></div>';
+    $('dx').onclick = close;
+    $('wk').onchange = function () { $('wi').innerHTML = opts(this.value); };
+    $('wgo').onclick = function () {
+      if (!(Number($('wq').value) > 0)) { $('werr').textContent = 'Type the quantity lost.'; return; }
+      bact(this, $('werr'), 'wastage_record', {kind: $('wk').value, item_id: $('wi').value, qty: $('wq').value, reason: $('wr').value, date: $('wd').value, lot: $('wl').value, note: $('wn').value}, function () { close(); go('wastage', V.arg); });
+    };
+  });
+}
+function wastageFix(r) {
+  drawer(function (dr, close) {
+    dr.innerHTML = '<div class="row"><div><div class="crumb">Wastage \u00b7 correct a record</div><h1 style="font-size:22px">' + esc(r.item_name || '') + '</h1></div><button class="btn" id="dx">Close</button></div>' +
+      '<div class="mut">Recorded ' + esc(day(r.loss_date || r.date)) + ': ' + num(r.qty) + ' ' + esc(r.unit || '') + ' (' + esc(r.reason || '') + '). The first record stays; a correction is written for the difference and stock moves by exactly that.</div>' +
+      '<div class="form">' + fld('Correct quantity', 'cq', r.qty, 'number', ' step="any" min="0"') + fld('Why', 'cw', '') + '</div><div class="err" id="cerr"></div><div class="btns"><button class="btn dark" id="cgo">Correct</button></div>';
+    $('dx').onclick = close;
+    $('cgo').onclick = function () {
+      if (!$('cw').value.trim()) { $('cerr').textContent = 'Say why it is being corrected.'; return; }
+      bact(this, $('cerr'), 'wastage_correct', {id: r.id, qty: $('cq').value, why: $('cw').value}, function () { close(); go('wastage', V.arg); });
+    };
+  });
+}
+
+/* ---------------------------------------------------------------- Batch Release */
+async function pageRelease() {
+  bwait('Getting the batches from GOOS...');
+  var which = V.arg || 'hold', d;
+  try { d = await bcall('release_page', {which: which}); } catch (e) { if (e.message !== 'signin') $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div>'; return; }
+  var rows = d.rows || [];
+  var chip = function (k, l) { return '<span class="chip' + (which === k ? ' on' : '') + '" data-rw="' + k + '">' + l + '</span>'; };
+  $('main').innerHTML = head('Quality Assurance', 'Batch Release', '') +
+    '<div class="chips">' + chip('hold', 'On hold') + chip('released', 'Released') + chip('rejected', 'Rejected') + chip('all', 'All') + '</div>' +
+    '<div class="card"><div class="mut" style="margin-bottom:6px">Click a batch for its release checklist.</div>' +
+    tbl(['LOT', 'Made', 'Product', {t: 'Bottles', n: 1}, {t: 'Left', n: 1}, 'Expires', 'State', 'Signed'], rows.map(function (b, i) {
+      return '<tr class="click" data-rb="' + i + '"><td><b>' + esc(b.lot) + '</b></td><td>' + esc(day(b.prod_date)) + '</td><td>' + esc(b.product) + '</td><td class="n">' + num(b.qty) + '</td><td class="n">' + num(b.left) + '</td><td>' + esc(day(b.expires_on)) + '</td>' +
+        '<td><span class="pill ' + (b.state === 'released' ? 'g' : b.state === 'rejected' ? 'r' : 'o') + '">' + esc(b.state) + '</span></td><td class="mut">' + esc([b.released_by, b.released_at].filter(Boolean).join(' ')) + '</td></tr>'; }), 'No batches here.') + '</div>';
+  document.querySelectorAll('[data-rw]').forEach(function (el) { el.onclick = function () { go('release', el.getAttribute('data-rw')); }; });
+  document.querySelectorAll('[data-rb]').forEach(function (tr) { tr.onclick = function () { releaseOpen(rows[+tr.getAttribute('data-rb')]); }; });
+}
+function releaseOpen(b) {
+  drawer(async function (dr, close) {
+    dr.innerHTML = '<div class="row"><div><div class="crumb">Batch Release</div><h1 style="font-size:22px">LOT ' + esc(b.lot) + '</h1><div class="mut">' + esc(b.product) + ' \u00b7 made ' + esc(day(b.prod_date)) + '</div></div><button class="btn" id="dx">Close</button></div><div class="card empty" id="rchk">Checking...</div>';
+    $('dx').onclick = close;
+    var c;
+    try { c = await bcall('release_check', {lot: b.lot, prod_date: b.prod_date, product: b.product}); } catch (e) { $('rchk').textContent = e.message; return; }
+    var items = (c.items || []).map(function (x) { var st = String(x[1] || '').toLowerCase(); return '<tr><td>' + esc(x[0]) + '</td><td><span class="pill ' + (st === 'ok' || st === 'pass' ? 'g' : st === 'missing' || st === 'fail' ? 'r' : 'o') + '">' + esc(x[1]) + '</span></td><td class="mut">' + esc(x[2]) + '</td></tr>'; });
+    var held = b.state !== 'released' && b.state !== 'rejected';
+    $('rchk').outerHTML = '<div class="card">' + (c.ready ? '<div class="ok">Ready to release.</div>' : '<div class="alert">Not ready - the checklist is not complete.</div>') + tbl(['Check', 'Status', 'Detail'], items, 'No checks.') + '</div>' +
+      (held ? '<div class="form">' + fld('Note (optional)', 'rn', '') + (S.role === 'CEO' && !c.ready ? '<label class="fl"><span>Owner override</span><input type="checkbox" id="rov"> release anyway (write the reason in the note)</label>' : '') + fld('Reason, to reject it', 'rj', '') + '</div>' +
+        '<div class="err" id="rerr"></div><div class="btns"><button class="btn" id="rrej" style="color:#8E2A14">Reject batch</button><button class="btn dark" id="rgo"' + (c.ready || S.role === 'CEO' ? '' : ' disabled') + '>Release</button></div>' : '<div class="mut">This batch is ' + esc(b.state) + '.</div>');
+    if (!held) return;
+    $('rgo').onclick = function () {
+      var ov = $('rov') && $('rov').checked;
+      if (!c.ready && !ov) { $('rerr').textContent = 'The checklist is not complete.'; return; }
+      if (ov && !$('rn').value.trim()) { $('rerr').textContent = 'Write the reason for the override in the note.'; return; }
+      bact(this, $('rerr'), 'release_do', {lot: b.lot, prod_date: b.prod_date, note: $('rn').value, override: ov}, function () { close(); go('release', V.arg); });
+    };
+    $('rrej').onclick = function () {
+      if (!$('rj').value.trim()) { $('rerr').textContent = 'Write why it is rejected.'; return; }
+      if (!confirm('Reject LOT ' + b.lot + '? It can never be picked again.')) return;
+      bact(this, $('rerr'), 'release_reject', {lot: b.lot, prod_date: b.prod_date, reason: $('rj').value}, function () { close(); go('release', V.arg); });
+    };
+  });
+}
+
+/* ---------------------------------------------------------------- Issues & CAPA */
+async function pageCapa() {
+  bwait('Getting the issues from GOOS...');
+  var which = V.arg || 'active', d;
+  try { d = await bcall('capa_page', {which: which}); } catch (e) { if (e.message !== 'signin') $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div>'; return; }
+  var c = d.counts || {}, rows = d.rows || [];
+  var chip = function (k, l) { return '<span class="chip' + (which === k ? ' on' : '') + '" data-cw="' + k + '">' + l + '</span>'; };
+  $('main').innerHTML = head('Quality Assurance', 'Issues & CAPA', '<button class="btn dark" id="cnew">+ Open an issue</button>') +
+    '<div class="kpis">' + kpi('Open', String(c.open || 0), (c.high_open || 0) + ' high') + kpi('Overdue', String(c.overdue || 0), 'past their target') + kpi('Check if it worked', String(c.verify || 0), 'closed a while ago') + kpi('Closed this month', String(c.closed_month || 0), '') + '</div>' +
+    '<div class="chips">' + chip('active', 'Needs somebody') + chip('open', 'Open') + chip('closed', 'Closed') + chip('verified', 'Verified') + chip('all', 'All') + '</div>' +
+    '<div class="card">' + tbl(['Opened', 'Issue', 'LOT', 'Severity', 'Status', 'Owner', 'Due'], rows.map(function (r, i) {
+      return '<tr class="click" data-ci="' + i + '"><td>' + esc(day(r.opened_on)) + '<br><span class="mut">' + esc(r.issue_no || r.code || ('#' + r.id)) + '</span></td><td><b>' + esc(r.title) + '</b><br><span class="mut">' + esc(r.source || '') + '</span></td><td>' + esc(r.lot || '-') + '</td>' +
+        '<td><span class="pill ' + (r.severity === 'High' ? 'r' : r.severity === 'Low' ? 'g' : 'o') + '">' + esc(r.severity || '') + '</span></td><td>' + esc(r.status || 'Open') + '</td><td>' + esc(r.owner || '-') + '</td><td>' + esc(day(r.due_date || '')) + '</td></tr>'; }), 'Nothing here.') + '</div>';
+  document.querySelectorAll('[data-cw]').forEach(function (el) { el.onclick = function () { go('capa', el.getAttribute('data-cw')); }; });
+  $('cnew').onclick = function () { capaNew(); };
+  document.querySelectorAll('[data-ci]').forEach(function (tr) { tr.onclick = function () { capaOpen(rows[+tr.getAttribute('data-ci')], d); }; });
+}
+function capaNew() {
+  drawer(function (dr, close) {
+    dr.innerHTML = '<div class="row"><div><div class="crumb">Issues & CAPA</div><h1 style="font-size:22px">Open an issue</h1></div><button class="btn" id="dx">Close</button></div>' +
+      '<div class="form">' + fld('What went wrong', 'it', '') + fld('LOT (if any)', 'il', '') + '<label class="fl"><span>Severity</span><select id="is"><option>High</option><option selected>Medium</option><option>Low</option></select></label>' +
+      '<label class="fl" style="grid-column:1/-1"><span>Detail</span><textarea id="id2" rows="4"></textarea></label></div><div class="err" id="ierr"></div><div class="btns"><button class="btn dark" id="igo">Open issue</button></div>';
+    $('dx').onclick = close;
+    $('igo').onclick = function () {
+      if (!$('it').value.trim()) { $('ierr').textContent = 'Say what went wrong.'; return; }
+      bact(this, $('ierr'), 'capa_open', {title: $('it').value, lot: $('il').value, severity: $('is').value, detail: $('id2').value}, function () { close(); go('capa', V.arg); });
+    };
+  });
+}
+function capaOpen(r, D) {
+  /* the desktop's editable fields (ISSUE_EDITABLE), with its choice lists */
+  var owner = D.owner;
+  var F = [['title', 'Title'], ['lot', 'LOT'], ['severity', 'Severity', D.severities], ['detail', 'What happened'], ['immediate_action', 'Immediate action (what was done now)'], ['disposition', 'What happened to the product', D.dispositions], ['cause_cat', 'Cause', [''].concat(D.causes || [])], ['root_cause', 'Root cause'], ['corrective_action', 'Corrective action (so it does not happen again)'], ['owner', 'Owner'], ['due_date', 'Due date']];
+  drawer(function (dr, close) {
+    var st = r.status || 'Open', closed = st !== 'Open' && st !== '';
+    dr.innerHTML = '<div class="row"><div><div class="crumb">Issues & CAPA \u00b7 ' + esc(r.issue_no || r.code || ('#' + r.id)) + '</div><h1 style="font-size:22px">' + esc(r.title) + '</h1><div class="mut">' + esc(st) + ' \u00b7 opened ' + esc(day(r.opened_on)) + (r.lot ? ' \u00b7 LOT ' + esc(r.lot) : '') + '</div></div><button class="btn" id="dx">Close</button></div>' +
+      (closed && !owner ? '<div class="mut">Closed issues are a record - only the owner can change them.</div>' : '') +
+      '<div class="form">' + F.map(function (f) { var dis = (closed && !owner) ? ' disabled' : '';
+        if (f[2]) return '<label class="fl"><span>' + esc(f[1]) + '</span><select id="cf-' + f[0] + '"' + dis + '>' + f[2].map(function (o) { return '<option' + (String(r[f[0]] || '') === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
+        return ['detail', 'immediate_action', 'root_cause', 'corrective_action'].indexOf(f[0]) >= 0 ? '<label class="fl" style="grid-column:1/-1"><span>' + esc(f[1]) + '</span><textarea id="cf-' + f[0] + '" rows="3"' + dis + '>' + esc(r[f[0]] || '') + '</textarea></label>' : fld(f[1], 'cf-' + f[0], r[f[0]] || '', f[0] === 'due_date' ? 'date' : 'text', dis); }).join('') + '</div>' +
+      '<div class="err" id="cerr"></div><div class="btns">' + (owner && st !== 'Cancelled' ? '<button class="btn" id="ccan" style="color:#8E2A14">Withdraw</button>' : '') +
+      (st === 'Closed' ? '<button class="btn" id="cno">It did NOT work</button><button class="btn" id="cyes">It worked - verify</button>' : '') +
+      (!closed ? '<button class="btn" id="cclose">Close issue</button>' : '') + ((!closed || owner) ? '<button class="btn dark" id="csave">Save</button>' : '') + '</div>';
+    $('dx').onclick = close;
+    var fields = function () { var o = {}; F.forEach(function (f) { o[f[0]] = $('cf-' + f[0]).value; }); return o; };
+    var again = function () { close(); go('capa', V.arg); };
+    if ($('csave')) $('csave').onclick = function () { bact(this, $('cerr'), 'capa_save', {id: r.id, fields: fields()}, again); };
+    if ($('cclose')) $('cclose').onclick = function () { var b = this; bact(b, $('cerr'), 'capa_save', {id: r.id, fields: fields()}, function () { return bact(b, $('cerr'), 'capa_close', {id: r.id}, again); }); };
+    if ($('cyes')) $('cyes').onclick = function () { bact(this, $('cerr'), 'capa_verify', {id: r.id, worked: true, note: ''}, again); };
+    if ($('cno')) $('cno').onclick = function () { var n = prompt('Why did it not work? (it is re-opened)'); if (n) bact(this, $('cerr'), 'capa_verify', {id: r.id, worked: false, note: n}, again); };
+    if ($('ccan')) $('ccan').onclick = function () { var n = prompt('Why withdraw it (opened in error)?'); if (n) bact(this, $('cerr'), 'capa_cancel', {id: r.id, reason: n}, again); };
+  });
+}
+
 /* ---------------------------------------------------------------- phone screens */
 function pageEmbedded(v) {
   var name = (NAV.filter(function (n) { return n[0] === v; })[0] || [v, v])[1];
