@@ -362,12 +362,12 @@ html[data-theme="dark"] [style*="#2E7D4F"], html[data-theme="dark"] [style*="var
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.205) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.208) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.205'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.208'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -1646,7 +1646,7 @@ function openCustomer(id) {
         DAYS.map(function (d) { return '<option' + (c.day === d ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></label>' +
       '<label class="fl"><span>Client status</span><select id="cf-closed"><option value="0">Open</option><option value="1"' + (c.closed ? ' selected' : '') + '>Closed down</option></select></label>' +
       fld('Reason (if closed)', 'cf-why', c.why || '') +
-      '<label class="fl"><span>Made to order</span><span style="color:var(--ink)"><input type="checkbox" id="cf-mto"' + (c.mto ? ' checked' : '') + '> Their orders take ONLY bottles reserved for them</span></label></div>' +
+      '</div>' +
       '<div class="mut">The dispatch day follows the delivery schedule from the city; pick a day only to override it for this client. A new name is carried onto their open orders and statements.</div>' +
       '<div class="err" id="cf-err"></div><div class="btns"><button class="btn dark" id="cf-go">' + (id ? 'Save changes' : 'Add customer') + '</button></div>';
     $('dx').onclick = close;
@@ -1654,7 +1654,7 @@ function openCustomer(id) {
       var p = {}, err = $('cf-err');
       CUST_F.forEach(function (k) { p[k[0]] = $('cf-' + k[0]).value.trim(); });
       if (!p.trade_name) { err.textContent = 'A trade name is required.'; return; }
-      p.day = $('cf-day').value; p.closed = $('cf-closed').value === '1'; p.why = $('cf-why').value.trim(); p.mto = $('cf-mto').checked;
+      p.day = $('cf-day').value; p.closed = $('cf-closed').value === '1'; p.why = $('cf-why').value.trim(); p.mto = false;
       this.disabled = true; err.textContent = 'Sending...';
       try { await wreq('cust', 'save', id || 0, p); }
       catch (e) { if (e.message === 'signin') { close(); return; } err.textContent = e.message; this.disabled = false; return; }
@@ -2082,27 +2082,29 @@ function divider(label, n, cols) {
 
 async function pageFinished() {
   var got = await Promise.all([data('finished'), can('lots') ? data('lots') : Promise.resolve([]), fgGroups()]);
-  var fg = got[0] || [], lots = got[1] || [], G = got[2] || {}, q = V.q.toLowerCase(), f = V.arg || '';
+  var all = got[0] || [], lots = got[1] || [], G = got[2] || {}, q = V.q.toLowerCase(), f = V.arg || '';
+  // 3.99.207 - switched off in Pricing = inactive = never shown
+  var fg = all.filter(function (r) { return r.active !== false; });
   var lotsBy = {}; lots.forEach(function (l) { (lotsBy[l.product] = lotsBy[l.product] || []).push(l); });
   function state(r) { var s = Number(r.stock || 0), p = Number(r.par || 0); return s <= 0 ? 'out' : (p > 0 && s <= p ? 'low' : 'ok'); }
-  var counts = {low: 0, out: 0}; fg.forEach(function (r) { var s = state(r); if (counts[s] !== undefined) counts[s]++; });
+  var counts = {low: 0, out: 0}; all.forEach(function (r) { if (r.active === false) return; var s = state(r); if (counts[s] !== undefined) counts[s]++; });
   var list = fg.filter(function (r) { return (!f || state(r) === f) && (!q || String(r.name).toLowerCase().indexOf(q) >= 0); });
   var groups = groupRows(list, function (r) { return groupOf(G, r.id, r.name); });
   var body = groups.map(function (gp) {
     return divider(gp[0], gp[1].length, 6) + gp[1].sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); }).map(function (r) {
       var s = state(r), ls = (lotsBy[r.name] || []).slice().sort(function (a, b) { return String(a.expires || '9999').localeCompare(String(b.expires || '9999')); });
       var inLots = ls.reduce(function (t, l) { return t + Number(l.left_qty || 0); }, 0), mis = Math.abs(inLots - Number(r.stock || 0)) > 0.009 && can('lots');
-      return '<tr class="click" data-fg="' + r.id + '"><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.unit) + '</td><td class="n"><b>' + num(r.stock) + '</b>' + (mis ? '<br><span class="pill r">lots ' + num(inLots) + '</span>' : '') + '</td>' +
+      return '<tr class="click" data-fg="' + r.id + '"><td><b>' + esc(r.name) + '</b>' + '</td><td>' + esc(r.unit) + '</td><td class="n"><b>' + num(r.stock) + '</b>' + (mis ? '<br><span class="pill r">lots ' + num(inLots) + '</span>' : '') + '</td>' +
         '<td>' + (ls.length ? ls.map(function (l) { return esc(l.lot) + ': ' + num(l.left_qty) + (l.expires ? ' (exp ' + esc(String(l.expires).slice(5)) + ')' : ''); }).join(', ') : '<span class="mut">-</span>') + '</td>' +
         '<td class="n">' + (Number(r.par) ? num(r.par) : '-') + '</td><td><span class="pill ' + ({out: 'r', low: 'o', ok: 'g'})[s] + '">' + ({out: 'OUT OF STOCK', low: 'RUNNING LOW', ok: 'OK'})[s] + '</span></td></tr>'; }).join('');
   }).join('');
   $('main').innerHTML = head('Inventory', 'Finished Goods', (can('lots') || can('finished')) ? '<button class="btn" id="la-new">+ Count / adjust by LOT</button>' : '') +
-    '<div class="kpis">' + kpi('Products', String(fg.length), '') + kpi('Running low', String(counts.low), '', 'finished', 'low') + kpi('Out of stock', String(counts.out), '', 'finished', 'out') + '</div>' +
+    '<div class="kpis">' + kpi('Active products', String(fg.length), '') + kpi('Running low', String(counts.low), '', 'finished', 'low') + kpi('Out of stock', String(counts.out), '', 'finished', 'out') + '</div>' +
     '<div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><div class="chips">' +
-    [['', 'All'], ['low', 'Running low'], ['out', 'Out of stock']].map(function (c) { return '<span class="chip' + (f === c[0] ? ' on' : '') + '" data-ff="' + c[0] + '">' + c[1] + '</span>'; }).join('') +
+    [['', 'Active'], ['low', 'Running low'], ['out', 'Out of stock']].map(function (c) { return '<span class="chip' + (f === c[0] ? ' on' : '') + '" data-ff="' + c[0] + '">' + c[1] + '</span>'; }).join('') +
     '</div><input class="search" id="q" placeholder="Search product" value="' + esc(V.q) + '"></div>' +
     '<table><tr><th>Product</th><th>Unit</th><th class="n">Stock</th><th>In its lots (send first)</th><th class="n">Par</th><th>Status</th></tr>' + (body || '<tr><td colspan="6" class="empty">Nothing matches.</td></tr>') + '</table>' +
-    '<div class="mut" style="margin-top:10px">Grouped OURS / CUSTOM by the Standardized Recipes category, as on the desktop. Click a product to count or adjust it by LOT.</div></div>';
+    '<div class="mut" style="margin-top:10px">Grouped OURS / CUSTOM by the Standardized Recipes category, as on the desktop. Only active products show; switch them on / off in Pricing (Batch edit for many). Click a product to count or adjust it by LOT.</div></div>';
   document.querySelectorAll('[data-ff]').forEach(function (el) { el.onclick = function () { go('finished', el.getAttribute('data-ff')); }; });
   document.querySelectorAll('[data-fg]').forEach(function (tr) { tr.onclick = function () { if (can('lots') || can('finished')) openLotAdjust(tr.getAttribute('data-fg')); }; });
   if ($('la-new')) $('la-new').onclick = function () { openLotAdjust(''); };
@@ -2604,7 +2606,7 @@ function schedPage(d) {
     '<label class="fl" style="grid-column:1/-1"><span>Notes for the tablet (optional)</span><input id="sf-notes" value="' + esc(f.notes || '') + '"></label></div>' +
     '<datalist id="sf-ops">' + (o.operators || []).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
     '<datalist id="sf-custs">' + cust.map(function (c) { return '<option value="' + esc(c[1]) + '">'; }).join('') + '</datalist>' +
-    '<h2 style="margin-top:14px">Recipes (up to ' + max + ')</h2><table id="sf-lines"><tr><th>#</th><th>Recipe</th><th class="n">Bottles</th><th>Size</th><th class="n">Pack 1L</th><th class="n">Pack 300ml</th><th>Dedicate to a customer</th><th></th></tr></table>' +
+    '<h2 style="margin-top:14px">Recipes (up to ' + max + ')</h2><table id="sf-lines"><tr><th>#</th><th>Recipe</th><th class="n">Bottles</th><th>Size</th><th class="n">Pack 1L</th><th class="n">Pack 300ml</th><th style="display:none"></th><th></th></tr></table>' +
     '<div class="btns"><button class="btn" id="sf-add">+ Add a recipe</button></div>' +
     '<div class="err" id="sf-err"></div><div class="btns"><button class="btn" id="sf-check">Check stock &amp; preview</button><button class="btn" id="sf-save">Save only</button>' +
     '<button class="btn dark" id="sf-send">Save &amp; send to tablet</button>' + (f.sched_id ? '<button class="btn" id="sf-del" style="color:#8E2A14">Delete this schedule</button>' : '') + '</div>' +
@@ -2618,7 +2620,7 @@ function schedPage(d) {
       '<td class="n"><input class="q search" style="min-width:0;width:80px" value="' + esc(l.qty) + '"></td>' +
       '<td><select class="z search" style="min-width:0;width:90px">' + (o.sizes || ['1L', '300ml']).map(function (z) { return '<option' + (z === l.size ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') + '</select></td>' +
       '<td class="n"><input class="p1 search" style="min-width:0;width:70px" value="' + esc(l.plan_1l || '') + '"></td><td class="n"><input class="p3 search" style="min-width:0;width:70px" value="' + esc(l.plan_300 || '') + '"></td>' +
-      '<td><label class="mut"><input type="checkbox" class="dk"' + (l.ded_on ? ' checked' : '') + '> yes</label> <input class="dc search" list="sf-custs" placeholder="Customer" style="min-width:0;width:150px' + (l.ded_on ? '' : ';display:none') + '" value="' + esc(l.ded_customer || '') + '">' +
+      '<td style="display:none"><label class="mut"><input type="checkbox" class="dk"' + (l.ded_on ? ' checked' : '') + '> yes</label> <input class="dc search" list="sf-custs" placeholder="Customer" style="min-width:0;width:150px' + (l.ded_on ? '' : ';display:none') + '" value="' + esc(l.ded_customer || '') + '">' +
       ' <input class="dq search" placeholder="Bottles" style="min-width:0;width:70px' + (l.ded_on ? '' : ';display:none') + '" value="' + esc(l.ded_qty || '') + '"></td>' +
       '<td class="n"><button class="btn sm up">\u25b2</button> <button class="btn sm x">\u00d7</button></td>';
     tbl.appendChild(tr);

@@ -148,7 +148,7 @@ a.tel{color:var(--navy)}
 <div id="app"></div><div id="sheet"></div><div id="print"></div>
 <script>
 'use strict';
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.205'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.208'};
 /* 3.99.161 - opened INSIDE GOOS Web (desk.html?embed=1&v=quotes): the web
    gives the menu and sign-in, so this copy hides its own menu, opens the
    screen asked for, and leaves the browser's Back button alone. */
@@ -487,6 +487,7 @@ var SCREENS = {
   },
   finished: function (d) {
     var f = S.filter;
+    d = d.filter(function (x) { return x.active !== false; });
     var list = d.filter(function (x) { return (!f || (f === 'out' && x.stock <= 0) || (f === 'low' && x.par > 0 && x.stock <= x.par)) && hit(x, ['name']); });
     return search('Search product') + chips([['', 'All'], ['low', 'At or below par'], ['out', 'Out of stock']]) + rows(list, function (x) {
       var cls = x.stock <= 0 ? 'bad' : (x.par > 0 && x.stock <= x.par ? 'warn' : 'ok');
@@ -1030,7 +1031,7 @@ function schedForm(d) {
           return '<option' + (z === l.size ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') + '</select></div></div>' +
         '<div class="two2"><div class="fld"><label>Pack 1L (optional)</label><input inputmode="numeric" data-sf="plan_1l" data-i="' + i + '" value="' + esc(l.plan_1l) + '"></div>' +
         '<div class="fld"><label>Pack 300ml (optional)</label><input inputmode="numeric" data-sf="plan_300" data-i="' + i + '" value="' + esc(l.plan_300) + '"></div></div>' +
-        '<label class="ckl"><input type="checkbox" data-sfck="' + i + '"' + (l.ded_on ? ' checked' : '') + '> Dedicate part of this batch to a customer</label>' +
+        '<label class="ckl" style="display:none"><input type="checkbox" data-sfck="' + i + '"' + (l.ded_on ? ' checked' : '') + '> Dedicate part of this batch to a customer</label>' +
         (l.ded_on ? '<div class="two2"><div class="fld"><label>Customer</label><input data-sf="ded_customer" data-i="' + i + '" list="custlist2" autocomplete="off" value="' + esc(l.ded_customer) + '"></div>' +
           '<div class="fld"><label>Bottles for them</label><input inputmode="numeric" data-sf="ded_qty" data-i="' + i + '" value="' + esc(l.ded_qty) + '"></div></div>' : '') +
         '</div>';
