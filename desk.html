@@ -362,12 +362,12 @@ html[data-theme="dark"] [style*="#2E7D4F"], html[data-theme="dark"] [style*="var
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.208) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.217) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.208'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.217'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -531,7 +531,8 @@ async function twoStep() {
    figures come from the desktop's own functions through the bridge. */
 var GEN = {tracker: 'tracker_page', itemtrack: 'itemtrack_page', toolmon: 'toolmon_page', equipset: 'equipset_page',
   rmusage: 'rmusage_page', purchaseplan: 'purchaseplan_page', commsettings: 'commsettings_page', agentperf: 'agentperf_page',
-  outreach: 'outreach_page', company: 'company_page', books: 'books_page', settings: 'settings_page', trialrecipe: 'trial_page'};
+  outreach: 'outreach_page', company: 'company_page', books: 'books_page', settings: 'settings_page', trialrecipe: 'trial_page',
+  allocation: 'alloc_page'};
 var GSEQ = 0;
 function gArgs() { try { return JSON.parse(decodeURIComponent(V.arg || '') || '{}') || {}; } catch (e) { return {}; } }
 function gFmt(v, f) {
@@ -838,7 +839,7 @@ document.addEventListener('click', function (e) { if (!(e.target.closest && e.ta
 
 /* ---------------------------------------------------------------- frame */
 var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
-  ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
+  ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['allocation', 'Money Allocation', '\u2696', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
   ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'], ['accounting', 'Accounting', '\u2211', 'MANAGEMENT'], ['books', 'Books & Statements', '\u2263', 'MANAGEMENT'],
   ['expenses', 'Expenses', '\u2296', 'MANAGEMENT'], ['purchases', 'Purchases', '\u229e', 'MANAGEMENT'],
   ['vendors', 'Vendor Info', '\u2637', 'MANAGEMENT'], ['loans', 'Loans', '\u25f4', 'MANAGEMENT'],
