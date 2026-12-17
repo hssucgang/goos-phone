@@ -362,12 +362,12 @@ html[data-theme="dark"] [style*="#2E7D4F"], html[data-theme="dark"] [style*="var
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.217) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.219) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.217'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.219'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -532,7 +532,7 @@ async function twoStep() {
 var GEN = {tracker: 'tracker_page', itemtrack: 'itemtrack_page', toolmon: 'toolmon_page', equipset: 'equipset_page',
   rmusage: 'rmusage_page', purchaseplan: 'purchaseplan_page', commsettings: 'commsettings_page', agentperf: 'agentperf_page',
   outreach: 'outreach_page', company: 'company_page', books: 'books_page', settings: 'settings_page', trialrecipe: 'trial_page',
-  allocation: 'alloc_page'};
+  allocation: 'alloc_page', followups: 'fu_page'};
 var GSEQ = 0;
 function gArgs() { try { return JSON.parse(decodeURIComponent(V.arg || '') || '{}') || {}; } catch (e) { return {}; } }
 function gFmt(v, f) {
@@ -549,6 +549,9 @@ function gSections(P, root, ctx) {
   return (P.note ? '<div class="mut" style="margin-bottom:8px">' + esc(P.note) + '</div>' : '') + (P.sections || []).map(function (s, si) {
     if (s.kind === 'kpis') return '<div class="kpis">' + s.items.map(function (k) { return '<div class="card kpi"><div class="l">' + esc(k[0]) + '</div><div class="v">' + gFmt(k[1], k[3] || '') + '</div><div class="s">' + esc(k[2] || '') + '</div></div>'; }).join('') + '</div>';
     if (s.kind === 'fields') return '<div class="card">' + (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') + '<table>' + s.items.map(function (x) { return '<tr><td class="mut" style="width:38%">' + esc(x[0]) + '</td><td>' + gFmt(x[1], x[2] || '') + '</td></tr>'; }).join('') + '</table></div>';
+    if (s.kind === 'chat') return '<div class="card"><h2>' + esc(s.title || 'Message') + '</h2><textarea data-gchatt="' + si + '" style="width:100%;min-height:150px">' + esc(s.text || '') + '</textarea>' +
+      '<div class="btns" style="margin-top:8px"><button class="btn dark" data-gchat="' + si + '">Copy &amp; open ' + esc(s.app || 'chat') + '</button>' + (s.url ? '' : ' <span class="mut">' + esc(s.why || '') + '</span>') + '</div>' +
+      '<div class="mut" style="margin-top:6px">Paste it in the chat (Ctrl+V or long-press > Paste), send, then press Mark sent.</div></div>';
     if (s.kind === 'text') return '<div class="card">' + (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') + (s.lines.length ? '<ul style="margin:0;padding-left:18px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '<div class="mut">Nothing to say.</div>') + '</div>';
     if (s.kind === 'html') return '<div class="card">' + (s.title ? '<div class="row"><h2 style="margin:0">' + esc(s.title) + '</h2><button class="btn" data-gprint="' + si + '">Print</button></div>' : '') + '<iframe data-ghtml="' + si + '" style="width:100%;height:70vh;border:1px solid #D6DFEB;border-radius:8px;background:#fff"></iframe></div>';
     var heads = s.cols.map(function (c) { return {t: c[1] || ' ', n: c[2] === 'n' || c[2] === 'm'}; });
@@ -566,6 +569,12 @@ function gWire(P, root, ctx) {
   }; });
   root.querySelectorAll('[data-gact]').forEach(function (b) { b.onclick = function () { var g = b.closest('.gmenu'); if (g) g.classList.remove('open'); gAction(P.actions[+b.getAttribute('data-gact')], ctx.reload, ctx.close); }; });
   root.querySelectorAll('[data-gmenu]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); b.parentNode.classList.toggle('open'); }; });
+  root.querySelectorAll('[data-gchat]').forEach(function (b) { b.onclick = function () {
+    var si = b.getAttribute('data-gchat'), s = P.sections[+si], ta = root.querySelector('[data-gchatt="' + si + '"]'), txt = ta ? ta.value : (s.text || '');
+    var done = function () { uxToast('Copied - paste it in the chat, send, then Mark sent'); if (s.url) { if (/^https?:/i.test(s.url)) window.open(s.url, '_blank'); else location.href = s.url; } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { if (ta) { ta.select(); document.execCommand('copy'); } done(); });
+    else { if (ta) { ta.select(); document.execCommand('copy'); } done(); }
+  }; });
 }
 function gActBtns(P, menu) {
   var vis = (P.actions || []).map(function (a, i) { return [a, i]; }).filter(function (x) { return !(x[0].owner && S.role !== 'CEO'); });
@@ -858,7 +867,7 @@ var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
   ['raw', 'Raw Materials', '\u2749', 'INVENTORY MANAGEMENT'], ['rmusage', 'Usage & Forecast', '\u2197', 'INVENTORY MANAGEMENT'], ['finished', 'Finished Goods', '\u25d3', 'INVENTORY MANAGEMENT'],
   ['lots', 'Lots & Expiry', '\u25d4', 'INVENTORY MANAGEMENT'], ['purchaseplan', 'Purchase Plan', '\u229e', 'INVENTORY MANAGEMENT'],
   ['wastage', 'Wastage', '\u2672', 'INVENTORY MANAGEMENT'],
-  ['quotes', 'Sales Quotations', '\u270e', 'SALES DEPARTMENT'], ['customers', 'Customer Info', '\u2637', 'SALES DEPARTMENT'],
+  ['quotes', 'Sales Quotations', '\u270e', 'SALES DEPARTMENT'], ['customers', 'Customer Info', '\u2637', 'SALES DEPARTMENT'], ['followups', 'Follow-ups', '\u21bb', 'SALES DEPARTMENT'],
   ['prospects', 'Prospects', '\u2691', 'SALES DEPARTMENT'], ['travel', 'Travel Report', '\u2708', 'SALES DEPARTMENT'],
   ['agentperf', 'Agent Performance', '\u2605', 'SALES DEPARTMENT'], ['commission', 'Commission', '\u2211', 'SALES DEPARTMENT'],
   ['commsettings', 'Commission Settings', '\u2699', 'SALES DEPARTMENT'], ['outreach', 'Outreach', '\u2709', 'MARKETING'],
@@ -1042,7 +1051,7 @@ async function pageDashboard() {
     '<div class="grid2"><div class="card"><h2>Needs you</h2><ul class="list">' + needH + '</ul></div>' +
     '<div class="card"><h2>Today\'s deliveries</h2><ul class="list">' + todayH + '</ul></div></div>' +
     '<div class="grid2"><div class="card"><h2>Lots expiring soon</h2><ul class="list">' + lotH + '</ul></div>' +
-    '<div class="card"><h2>In GOOS right now</h2><div>' + (online || '<span class="mut">Nobody else.</span>') + '</div>' +
+    '<div class="card"><h2>In GOOS right now</h2>' + (d.server ? '<div style="margin-bottom:8px">' + (d.server.ago <= 120 ? '<span class="pill g">Server running</span> <span class="mut">' + esc(d.server.label || '') + '</span>' : '<span class="pill r">SERVER OFFLINE</span> <span class="mut">last seen ' + Math.round(d.server.ago / 60) + ' min ago - start GOOS on the server laptop</span>') + '</div>' : '') + '<div>' + (online || '<span class="mut">Nobody else.</span>') + '</div>' +
     '<p class="mut" style="margin-top:16px">Payments, approvals, printing and the stock tools are all here - each page has More tools with the rest of its desktop buttons. Payroll stays in desktop GOOS for now.</p></div></div>';
 }
 
