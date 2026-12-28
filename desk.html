@@ -442,7 +442,7 @@ tr.click:hover td { background: #E3F7FC !important; }
 .mchk{display:inline-flex;gap:6px;align-items:center;font-size:13px}
 .mtbl table tr[data-k]{cursor:pointer}
 .mtbl table tr.msel td{background:#CDEBF5}
-.mtbl table tr.mtag-low td,.mtbl table tr.mtag-red td,.mtbl table tr.mtag-overdue td{color:#B42318}
+.mtbl table tr.mtag-danger td,.mtbl table tr.mtag-low td,.mtbl table tr.mtag-red td,.mtbl table tr.mtag-overdue td{color:#B42318}
 .mtabh{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .mdlg{position:fixed;inset:0;background:rgba(11,20,38,.35);display:flex;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:40px 10px}
 .mdlgb{width:min(640px,96vw);display:flex;flex-direction:column;gap:10px}
@@ -452,12 +452,12 @@ tr.click:hover td { background: #E3F7FC !important; }
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.236) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.240) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.236'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.240'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -945,7 +945,7 @@ var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
   ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
   ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'],
   ['accounting', 'Accounting', '\u2211', 'FINANCE'], ['books', 'Books & Statements', '\u2263', 'FINANCE'],
-  ['collections', 'Collections', '\u20b1', 'FINANCE'], ['allocation', 'Money Allocation', '\u2696', 'FINANCE'],
+  ['collections', 'Collections', '\u20b1', 'FINANCE'], ['allocation', 'Money Allocation', '\u2696', 'FINANCE'], ['sentinel', 'Security (Sentinel)', '\u26e8', 'ADMIN'],
   ['loans', 'Loans', '\u25f4', 'FINANCE'], ['purchaseplan', 'Purchase Plan', '\u229e', 'FINANCE'],
   ['vendors', 'Vendor Info', '\u2637', 'FINANCE'], ['expenses', 'Expenses', '\u2296', 'FINANCE'],
   ['purchases', 'Purchases', '\u229e', 'FINANCE'],
@@ -1085,6 +1085,17 @@ async function go(page, arg) {
   var ec = $('ec'); if (ec) ec.onclick = function () { openCustomer(V.arg); };
   wire($('main'));
   addMore(page);
+  mirBackBtn(page);
+}
+/* 3.99.239 - a tab switched to the classic web page can go back to the
+   desktop view */
+function mirBackBtn(page) {
+  var cl = false; try { cl = localStorage.getItem('goos_classic_' + page) === '1'; } catch (e) {}
+  if (!cl || $('mback')) return;
+  var top = document.querySelector('#main .top .btns'); if (!top) return;
+  var b = document.createElement('button'); b.className = 'btn'; b.id = 'mback'; b.textContent = 'Desktop view';
+  b.onclick = function () { mirClassic(page, false); };
+  top.insertBefore(b, top.firstChild);
 }
 
 /* ---------------------------------------------------------------- order buckets */
@@ -4041,6 +4052,7 @@ function mirNode(n) {
   if (t === 'input') {
     var v = MIR.view[n.id] != null ? MIR.view[n.id] : n.value;
     if (n.kind === 'select') return '<select data-mi="' + n.id + '"' + sd + (n.ev ? ' data-ev="1"' : '') + (n.events.length ? ' data-ev="1"' : '') + (n.off ? ' disabled' : '') + '>' + (n.values.indexOf(v) < 0 ? '<option>' + esc(v) + '</option>' : '') + n.values.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+    if (n.kind === 'password') return '<input type="password" autocomplete="new-password" data-mi="' + n.id + '"' + sd + '>';
     var dl = n.values.length ? 'mdl' + n.id : '';
     return '<input data-mi="' + n.id + '"' + sd + (n.events.length ? ' data-ev="1"' : '') + (dl ? ' list="' + dl + '"' : '') + ' value="' + esc(v) + '"' + (n.off ? ' disabled' : '') + '>' +
       (dl ? '<datalist id="' + dl + '">' + n.values.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>' : '');
