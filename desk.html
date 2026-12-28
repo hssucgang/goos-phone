@@ -357,17 +357,107 @@ html[data-theme="dark"] [style*="#8E2A14"], html[data-theme="dark"] [style*="var
 html[data-theme="dark"] [style*="#2E7D4F"], html[data-theme="dark"] [style*="var(--green)"] { color: #7EE2B8 !important; }
 @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .kpi .v { font-size: 19px; } .toasts { left: 12px; right: 12px; } .toast { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* ==== 3.99.232 - DESKTOP LOOK. GOOS Web wears GOOS desktop's own design so
+   staff see the same screens: the console-navy sidebar with its coloured
+   sections and the cyan bar on the open tab, the light grey ground, white
+   cards with the cyan "lit edge", the icon box + big title + rule page
+   header, navy Primary buttons and flat Ghost buttons, grey table heads,
+   value-over-label KPI boxes, and the top bar (status, Refresh, Calendar).
+   It comes last so it wins; no animations, no dark theme - as on desktop. */
+html, html[data-theme="dark"] { color-scheme: light; }
+html body, html[data-theme="dark"] body { --ground: #EDF2F8; --ink: #0F1B2D; --muted: #55657E; --line: #D6DFEB;
+  --soft: #E8EEF6; --navy: #0E1A33; --gold: #18B6D8; --edge: #D6DFEB; --panel: #FFFFFF;
+  background: #EDF2F8 !important; color: #0F1B2D !important; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13.5px; }
+*, *::before, *::after { animation: none !important; transition: none !important; }
+.confetti, #uxtheme, #uxk, .ripple { display: none !important; }
+.side { background: #0B1426 !important; width: 244px; padding: 20px 12px; }
+.brand { font-size: 21px; font-weight: 700; letter-spacing: .6px; color: #FFFFFF; }
+.brand small { color: #3E5A8A; font-size: 11.5px; }
+.rule { background: #18B6D8 !important; height: 2px; margin: 12px 8px 10px; }
+.nav { color: #C6D2E6 !important; border-radius: 3px !important; padding: 8px 12px; font-size: 13.5px; }
+.nav:hover { background: #16264A !important; }
+.nav.on { background: #1B8FB0 !important; color: #FFFFFF !important; box-shadow: none !important; font-weight: 700; }
+.nav.on span { color: #FFFFFF !important; }
+.shead { font-size: 10.5px; letter-spacing: .6px; }
+.shead .car, .shead .cnt { color: #6F86AE; }
+.me { border-top-color: #16264A; color: #C6D2E6; }
+.me button, .me .btn { background: #16264A !important; border: 0 !important; color: #C6D2E6 !important; border-radius: 3px !important; }
+.main { background: #EDF2F8 !important; padding: 16px 28px 36px; gap: 16px; }
+.mwrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 28px 10px; position: sticky; top: 0; z-index: 6; background: #EDF2F8; border-bottom: 1px solid #D6DFEB; }
+.dtop .st { color: #0F1B2D; font-size: 13px; font-weight: 600; }
+.dtop .st:before { content: "\2022  "; color: #138A5E; }
+.dtop .rf { background: #18B6D8; color: #0B1426; border: 0; border-radius: 3px; font-weight: 700; padding: 9px 46px; cursor: pointer; font-size: 14px; }
+.dtop .rf:hover { background: #7FDBEE; }
+.dtop .rt { display: flex; gap: 18px; align-items: center; font-size: 12.5px; color: #55657E; }
+.dtop .rt a { color: #2E5BFF; font-weight: 600; cursor: pointer; text-decoration: none; }
+.top { align-items: flex-start !important; border-bottom: 3px solid #0E1A33; padding-bottom: 12px; margin-bottom: 2px; }
+.top .ibox { width: 54px; height: 44px; background: #2E5BFF; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 14px; border-bottom: 3px solid #0E1A33; flex: none; }
+.top .tl { display: flex; align-items: center; }
+.top h1, html[data-theme="dark"] .top h1, h1 { color: #0F1B2D !important; -webkit-text-fill-color: #0F1B2D !important; background: none !important; font-size: 26px; font-weight: 700; margin: 0; }
+.top .crumb { font-size: 12.5px; color: #55657E; margin-top: 4px; }
+#reload { display: none; }
+.card, html[data-theme="dark"] .card { background: #FFFFFF !important; border: 1px solid #D6DFEB !important; border-radius: 4px !important; box-shadow: none !important; padding: 16px 18px; }
+.card h2 { font-size: 15px; font-weight: 700; color: #0F1B2D; margin-bottom: 4px; }
+.kpi { border-top: 3px solid #18B6D8 !important; display: flex; flex-direction: column; padding: 16px 18px !important; }
+.kpi .v { order: -1; font-size: 24px !important; font-weight: 700; color: #0F1B2D !important; margin: 0 0 4px; }
+.kpi .l { font-size: 12.5px; color: #55657E; }
+.kpi .s { font-size: 11.5px; color: #93A3BA; }
+.kpi.click:hover { border-color: #18B6D8 !important; background: #F4F7FB !important; }
+.btn, html[data-theme="dark"] .btn { background: transparent !important; border: 0 !important; color: #0F1B2D !important; border-radius: 3px !important; padding: 8px 12px; font-weight: 600; box-shadow: none !important; }
+.btn:hover { background: #E8EEF6 !important; }
+.btn.dark, html[data-theme="dark"] .btn.dark { background: #0E1A33 !important; color: #FFFFFF !important; padding: 9px 16px; }
+.btn.dark:hover { background: #1A2A4C !important; }
+.btn.danger, .btn.red { background: #C2362B !important; color: #fff !important; }
+.chip { border-radius: 3px !important; background: #FFFFFF; border: 1px solid #D6DFEB; color: #0F1B2D; }
+.chip.on { background: #0E1A33 !important; color: #fff !important; border-color: #0E1A33 !important; }
+.search, input, select, textarea, .fl input, .fl select, .fl textarea { border-radius: 2px !important; border: 1px solid #D6DFEB !important; background: #FFFFFF !important; color: #0F1B2D !important; }
+table { border: 1px solid #D6DFEB; }
+th, .card table thead th, .card table tr:first-child th { background: #E8EEF6 !important; color: #0F1B2D !important; font-weight: 600; font-size: 12.5px; padding: 8px 8px !important; border-bottom: 1px solid #D6DFEB; text-align: center; }
+th.n { text-align: right; }
+td { padding: 7px 8px !important; border-top: 1px solid #E8EEF6 !important; }
+tr:nth-child(even) td { background: #F9FBFD; }
+tr.click:hover td { background: #E3F7FC !important; }
+.pill { border-radius: 3px !important; }
+.drawer { border-left: 3px solid #18B6D8; border-radius: 0 !important; }
+.drawer-bg { background: rgba(11,20,38,.35) !important; }
+.alert { border-radius: 3px !important; background: #FDE6E3 !important; color: #C2362B !important; }
+.ok { border-radius: 3px !important; background: #E2F6EE !important; color: #0E6B48 !important; }
+.login-wrap { background: #0B1426 !important; }
+.login { border-radius: 4px !important; border-top: 3px solid #18B6D8; }
+#totop { background: #0E1A33 !important; border-radius: 3px !important; }
+/* desktop text is in normal case - no capitals, no glows, no accent bars */
+.kpi .l, .kpi .s, .top .crumb, th, .brand small, .card h2, .shead { text-transform: none !important; letter-spacing: normal !important; }
+.shead { text-transform: uppercase !important; letter-spacing: .5px !important; }
+.kpi::before, .kpi::after, .card::before, .card::after, .card h2::before, .card h2::after { display: none !important; content: none !important; }
+.card h2 { padding-left: 0 !important; border: 0 !important; }
+.brand small { font-size: 11px; color: #3E5A8A; }
+@media (max-width: 760px) { .dtop .rf { padding: 8px 18px; } .main { padding: 0 12px 30px; } }
+/* 3.99.233 desktop mirror */
+.mirror .mbox{display:flex;flex-direction:column;gap:10px}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mcard h3,.msec{margin:0 0 6px;font-size:15px}
+.mfield{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.mfield input,.mfield select,.mfield textarea{width:100%}
+.mchk{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.mtbl table tr[data-k]{cursor:pointer}
+.mtbl table tr.msel td{background:#CDEBF5}
+.mtbl table tr.mtag-low td,.mtbl table tr.mtag-red td,.mtbl table tr.mtag-overdue td{color:#B42318}
+.mtabh{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mdlg{position:fixed;inset:0;background:rgba(11,20,38,.35);display:flex;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:40px 10px}
+.mdlgb{width:min(640px,96vw);display:flex;flex-direction:column;gap:10px}
+.btn.danger{color:#B42318}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.219) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.236) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.219'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.236'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -531,7 +621,7 @@ async function twoStep() {
    figures come from the desktop's own functions through the bridge. */
 var GEN = {tracker: 'tracker_page', itemtrack: 'itemtrack_page', toolmon: 'toolmon_page', equipset: 'equipset_page',
   rmusage: 'rmusage_page', purchaseplan: 'purchaseplan_page', commsettings: 'commsettings_page', agentperf: 'agentperf_page',
-  outreach: 'outreach_page', company: 'company_page', books: 'books_page', settings: 'settings_page', trialrecipe: 'trial_page',
+  company: 'company_page', books: 'books_page', settings: 'settings_page', trialrecipe: 'trial_page',
   allocation: 'alloc_page', followups: 'fu_page'};
 var GSEQ = 0;
 function gArgs() { try { return JSON.parse(decodeURIComponent(V.arg || '') || '{}') || {}; } catch (e) { return {}; } }
@@ -637,7 +727,7 @@ function gVal(x, id) {
 }
 /* 3.99.202 - every page's remaining desktop buttons, behind "More tools" */
 var MORE = {accounting: 'more_accounting'};
-['orders', 'production', 'outreach', 'approvals', 'qa', 'company', 'customers', 'pricing', 'raw', 'finished', 'lots', 'collections', 'expenses', 'purchases', 'vendors', 'loans', 'pettycash', 'pettycash_commi', 'samples', 'quotes', 'recipedb', 'commission', 'agentperf', 'dashboard', 'docs', 'equipmon', 'toolmon', 'gold'].forEach(function (v) { MORE[v] = 'more_' + v; });
+['orders', 'production', 'approvals', 'qa', 'company', 'customers', 'pricing', 'raw', 'finished', 'lots', 'collections', 'expenses', 'purchases', 'vendors', 'loans', 'pettycash', 'pettycash_commi', 'samples', 'quotes', 'recipedb', 'commission', 'agentperf', 'dashboard', 'docs', 'equipmon', 'toolmon', 'gold'].forEach(function (v) { MORE[v] = 'more_' + v; });
 function addMore(page) {
   var fn = MORE[page], top = document.querySelector('#main .top .btns');
   if (!fn || $('gmore') || !$('main')) return;
@@ -686,12 +776,13 @@ function gAction(a, reload, closeParent) {
     $(u + 'x').onclick = close;
     a.fields.forEach(function (x) { if (x.type === 'grid') gGrid(x, u + '-' + x.k);
       if (x.type === 'file' || x.type === 'upload') $(u + '-' + x.k).onchange = function () { var el = this, f = el.files[0]; el.gData = ''; el.gName = f ? f.name : '';
-        if (!f) return; if (f.size > 2 * 1024 * 1024) { $(u + 'e').textContent = 'That image is over 2 MB - please use a smaller one.'; el.value = ''; return; }
+        var lim = x.k === 'program' ? 15 : 2;   // 3.99.235 - goos.py itself is a few MB
+        if (!f) return; if (f.size > lim * 1024 * 1024) { $(u + 'e').textContent = 'That file is over ' + lim + ' MB - please use a smaller one.'; el.value = ''; return; }
         var rd = new FileReader(); rd.onload = function () { el.gData = rd.result; $(u + 'e').textContent = ''; }; rd.readAsDataURL(f); }; });
     $(u + 'g').onclick = function () {
       if (a.confirm && !confirm(a.confirm)) return;
       var o = {}; a.fields.forEach(function (x) { o[x.k] = gVal(x, u + '-' + x.k); if (x.type === 'upload') o[x.k + '_name'] = $(u + '-' + x.k).gName || ''; });
-      if (a.fields.some(function (x) { return (x.type === 'file' || x.type === 'upload') && !o[x.k]; })) { $(u + 'e').textContent = 'Choose the image first.'; return; }
+      if (a.fields.some(function (x) { return (x.type === 'file' || x.type === 'upload') && !o[x.k]; })) { $(u + 'e').textContent = 'Choose the file first.'; return; }
       run(this, $(u + 'e'), o, function () { close(); if (closeParent) closeParent(); });
     };
   });
@@ -706,10 +797,12 @@ var UX = {busy: false};
 function uxTheme(t) {
   if (t) { try { localStorage.setItem('goos_theme', t); } catch (e) {} }
   var v = t; if (!v) { try { v = localStorage.getItem('goos_theme') || ''; } catch (e) { v = ''; } }
-  document.documentElement.setAttribute('data-theme', v === 'dark' ? 'dark' : 'light');
+  v = 'light';   // 3.99.232 - desktop look: one light theme, as GOOS desktop
+  document.documentElement.setAttribute('data-theme', 'light');
   var b = $('uxtheme'); if (b) b.innerHTML = (v === 'dark' ? '\u2600 Light theme' : '\u263e Dark theme') + '<kbd>T</kbd>';
 }
 function uxCount(el) {
+  return;   // 3.99.232 - numbers appear at once, as on GOOS desktop
   if (el.getAttribute('data-ux')) return; el.setAttribute('data-ux', '1');
   var txt = el.textContent, m = txt.match(/-?[\d,]+(\.\d+)?/);
   if (!m || txt.length > 28) return;
@@ -783,6 +876,7 @@ function uxToast(msg, bad) {
   if (!bad && /recorded|posted|saved|approved|released|sent|queued|moved to the compiler|done/i.test(msg)) uxConfetti();
 }
 function uxConfetti() {
+  return;   // 3.99.232 - no confetti on the desktop look
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cols = ['#18B6D8', '#2E5BFF', '#6D5BFF', '#E39A12', '#138A5E'], x0 = innerWidth - 180, y0 = innerHeight - 110;
   for (var i = 0; i < 26; i++) (function (i) {
@@ -848,11 +942,13 @@ document.addEventListener('click', function (e) { if (!(e.target.closest && e.ta
 
 /* ---------------------------------------------------------------- frame */
 var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
-  ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['allocation', 'Money Allocation', '\u2696', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
-  ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'], ['accounting', 'Accounting', '\u2211', 'MANAGEMENT'], ['books', 'Books & Statements', '\u2263', 'MANAGEMENT'],
-  ['expenses', 'Expenses', '\u2296', 'MANAGEMENT'], ['purchases', 'Purchases', '\u229e', 'MANAGEMENT'],
-  ['vendors', 'Vendor Info', '\u2637', 'MANAGEMENT'], ['loans', 'Loans', '\u25f4', 'MANAGEMENT'],
-  ['collections', 'Collections', '\u20b1', 'MANAGEMENT'],
+  ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
+  ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'],
+  ['accounting', 'Accounting', '\u2211', 'FINANCE'], ['books', 'Books & Statements', '\u2263', 'FINANCE'],
+  ['collections', 'Collections', '\u20b1', 'FINANCE'], ['allocation', 'Money Allocation', '\u2696', 'FINANCE'],
+  ['loans', 'Loans', '\u25f4', 'FINANCE'], ['purchaseplan', 'Purchase Plan', '\u229e', 'FINANCE'],
+  ['vendors', 'Vendor Info', '\u2637', 'FINANCE'], ['expenses', 'Expenses', '\u2296', 'FINANCE'],
+  ['purchases', 'Purchases', '\u229e', 'FINANCE'],
   ['pettycash', 'Office Petty Cash', '\u20b1', 'OFFICE ADMINISTRATION'],
   ['orders', 'Logistics', '\u27f6', 'COMMISSARY ADMINISTRATION'], ['delmap', 'Delivery Map', '\u2316', 'COMMISSARY ADMINISTRATION'], ['samples', 'Sampling, Retainers, Replacements', '\u2697', 'COMMISSARY ADMINISTRATION'],
   ['pettycash_commi', 'Commi Petty Cash', '\u20b1', 'COMMISSARY ADMINISTRATION'],
@@ -865,19 +961,19 @@ var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
   ['toolmon', 'Tools Monitoring', '\u2697', 'QUALITY ASSURANCE'], ['capa', 'Issues & CAPA', '\u26a0', 'QUALITY ASSURANCE'],
   ['equipset', 'Tools & Equipment Settings', '\u2699', 'QUALITY ASSURANCE'],
   ['raw', 'Raw Materials', '\u2749', 'INVENTORY MANAGEMENT'], ['rmusage', 'Usage & Forecast', '\u2197', 'INVENTORY MANAGEMENT'], ['finished', 'Finished Goods', '\u25d3', 'INVENTORY MANAGEMENT'],
-  ['lots', 'Lots & Expiry', '\u25d4', 'INVENTORY MANAGEMENT'], ['purchaseplan', 'Purchase Plan', '\u229e', 'INVENTORY MANAGEMENT'],
+  ['lots', 'Lots & Expiry', '\u25d4', 'INVENTORY MANAGEMENT'],
   ['wastage', 'Wastage', '\u2672', 'INVENTORY MANAGEMENT'],
   ['quotes', 'Sales Quotations', '\u270e', 'SALES DEPARTMENT'], ['customers', 'Customer Info', '\u2637', 'SALES DEPARTMENT'], ['followups', 'Follow-ups', '\u21bb', 'SALES DEPARTMENT'],
   ['prospects', 'Prospects', '\u2691', 'SALES DEPARTMENT'], ['travel', 'Travel Report', '\u2708', 'SALES DEPARTMENT'],
   ['agentperf', 'Agent Performance', '\u2605', 'SALES DEPARTMENT'], ['commission', 'Commission', '\u2211', 'SALES DEPARTMENT'],
-  ['commsettings', 'Commission Settings', '\u2699', 'SALES DEPARTMENT'], ['outreach', 'Outreach', '\u2709', 'MARKETING'],
+  ['commsettings', 'Commission Settings', '\u2699', 'SALES DEPARTMENT'],
   ['docs', 'Documentation', '\u2630', 'DOCUMENTATION'], ['company', 'Company Info', '\u2302', 'ADMIN'], ['settings', 'General Settings', '\u2699', 'ADMIN']];
 /* pages switched off in GOOS are off here too */
-var RETIRED = ["purchaseplan", "wastage", "release", "capa"];
+var RETIRED = ["wastage", "release", "capa"];
 /* the sidebar is the desktop's: the same sections, names and order, each a
    fold-out list, with the section colours (3.99.169) */
-var SECT = ['', 'MANAGEMENT', 'OFFICE ADMINISTRATION', 'COMMISSARY ADMINISTRATION', 'MANUFACTURING', 'QUALITY ASSURANCE', 'INVENTORY MANAGEMENT', 'SALES DEPARTMENT', 'MARKETING', 'DOCUMENTATION', 'ADMIN'];
-var SECT_COL = {'': '#8C9BE0', 'MANAGEMENT': '#D9A441', 'OFFICE ADMINISTRATION': '#8C9BE0', 'COMMISSARY ADMINISTRATION': '#4CAF7D', 'MANUFACTURING': '#E07A62',
+var SECT = ['', 'MANAGEMENT', 'FINANCE', 'OFFICE ADMINISTRATION', 'COMMISSARY ADMINISTRATION', 'MANUFACTURING', 'QUALITY ASSURANCE', 'INVENTORY MANAGEMENT', 'SALES DEPARTMENT', 'DOCUMENTATION', 'ADMIN'];
+var SECT_COL = {'': '#8C9BE0', 'MANAGEMENT': '#D9A441', 'FINANCE': '#4CB07A', 'OFFICE ADMINISTRATION': '#8C9BE0', 'COMMISSARY ADMINISTRATION': '#4CAF7D', 'MANUFACTURING': '#E07A62',
   'QUALITY ASSURANCE': '#3FB59D', 'INVENTORY MANAGEMENT': '#A58BD6', 'SALES DEPARTMENT': '#4FB3C2', 'MARKETING': '#D97FB0', 'DOCUMENTATION': '#6F9BE0', 'ADMIN': '#8C9BE0'};
 /* 3.99.161 - the phone app's screens GOOS Web has not rebuilt yet open the
    phone's own screen inside this page, signed in, so everything the phone
@@ -895,11 +991,14 @@ function frame(inner) {
     return '<div class="sect"><button class="shead" data-sect="' + esc(sec) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"><span class="car">' + (isOpen ? '\u25be' : '\u25b8') + '</span>' +
       '<span style="color:' + SECT_COL[sec] + '">' + esc(sec) + '</span><span class="cnt">' + items.length + '</span></button><div class="slist"' + (isOpen ? '' : ' hidden') + '>' + list + '</div></div>';
   }).join('');
-  $('app').innerHTML = '<div class="mtop"><button id="burger" aria-label="Menu">\u2630</button><b>GOOS</b></div><div class="shell"><aside class="side" id="side"><div class="brand">GRAIN OLA<small>GOOS Web</small></div><div class="rule"></div><nav class="navs">' +
+  $('app').innerHTML = '<div class="mtop"><button id="burger" aria-label="Menu">\u2630</button><b>GOOS</b></div><div class="shell"><aside class="side" id="side"><div class="brand">GRAIN OLA<small>GOOS \u00b7 Grain Ola Operating System</small></div><div class="rule"></div><nav class="navs">' +
     nav + '</nav><div class="me"><b>' + esc(S.name) + '</b><span>' + esc(S.role) + '</span>' +
     '<button id="tfa" class="btn sm" style="width:100%;margin-bottom:6px">Two-step sign-in</button><button id="out">Sign out</button><div class="foot" style="color:#AEB6C8;margin-top:8px">GOOS Web ' + esc(CFG.version) + '</div></div></aside>' +
-    '<main class="main" id="main">' + inner + '</main></div><button id="totop" title="Back to the top" style="position:fixed;right:18px;bottom:18px;display:none;border:0;border-radius:50%;width:42px;height:42px;background:#18233F;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:7">\u2191</button>';
+    '<div class="mwrap"><div class="dtop"><span class="st" id="dstat">All good</span><button class="rf" id="drefresh">\u21bb  Refresh</button>' +
+    '<span class="rt"><span id="donline">' + esc(S.name) + '</span>' + (can('calendar') ? '<a data-go="calendar">Calendar</a>' : '') + '</span></div>' +
+    '<main class="main" id="main">' + inner + '</main></div></div><button id="totop" title="Back to the top" style="position:fixed;right:18px;bottom:18px;display:none;border:0;border-radius:50%;width:42px;height:42px;background:#18233F;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:7">\u2191</button>';
   $('out').onclick = signOut;
+  $('drefresh').onclick = function () { var r = $('reload'); if (r) r.click(); else go(V.page, V.arg); };
   if ($('tfa')) $('tfa').onclick = function () { twoStep(); };
   $('totop').onclick = function () { window.scrollTo({top: 0, behavior: 'smooth'}); };
   window.onscroll = function () { var b = $('totop'); if (b) b.style.display = window.scrollY > 500 ? 'block' : 'none'; };
@@ -927,7 +1026,8 @@ function wire(root) {
   });
 }
 function head(crumb, title, btns) {
-  return '<div class="top"><div><div class="crumb">' + crumb + '</div><h1>' + esc(title) + '</h1></div><div class="btns">' + (btns || '') +
+  var nv = NAV.filter(function (n) { return n[0] === V.page; })[0];
+  return '<div class="top"><div class="tl"><span class="ibox">' + (nv ? nv[2] : '\u25a3') + '</span><div><h1>' + esc(title) + '</h1><div class="crumb">' + crumb + '</div></div></div><div class="btns">' + (btns || '') +
     '<button class="btn" id="reload">\u21bb Refresh</button></div></div>';
 }
 function kpi(l, v, s, go, arg) {
@@ -939,7 +1039,8 @@ async function go(page, arg) {
   try { location.hash = page + (arg ? ':' + arg : ''); } catch (e) {}
   frame('<div class="empty">Loading...</div>');
   try {
-    if (page === 'orders') await pageOrders();
+    if (mirOn(page) && !(page === 'customers' && V.arg)) await pageMirror(page);
+    else if (page === 'orders') await pageOrders();
     else if (page === 'approvals') await pageApprovals();
     else if (page === 'pricing') await pagePricing();
     else if (page === 'raw') await pageRaw();
@@ -1098,7 +1199,7 @@ async function pageOrders() {
           '</td><td class="n">' + money(r.total) + '</td></tr>'; }).join('') + '</table>' : '<div class="empty">' + (showPaid ? 'Nothing dispatched in the last 60 days.' : 'Nothing dispatched is still owed.') + '</div>') + '</div>' +
     section('Cancelled', 'kept for the record - not part of the pipeline (last 30 days)', ['Order', 'Delivery', 'Customer', 'Total'], canc,
       function (r) { return [esc(r.reference), deliv(r), cust(r), money(r.total)]; }, 'No cancelled orders.') +
-    '<div class="foot">Order slips, DRs, emailing a DR, voiding (CEO) and deleting are under More tools. To change a draft\'s items, delete the draft and enter it again. Each step here is carried out by an open GOOS laptop with the desktop\'s own stock and LOT rules.</div>';
+    '<div class="foot">Order slips, DRs, voiding (CEO) and deleting are under More tools. To change a draft\'s items, delete the draft and enter it again. Each step here is carried out by an open GOOS laptop with the desktop\'s own stock and LOT rules.</div>';
   if ($('new-ord')) $('new-ord').onclick = openNewOrder;
   $('showpaid').onchange = function () { try { localStorage.setItem('goos_web_showpaid', this.checked ? '1' : '0'); } catch (e) {} go('orders', V.arg); };
   document.querySelectorAll('[data-agent]').forEach(function (el) { el.onclick = function () { V.agent = el.getAttribute('data-agent'); go('orders', V.arg); }; });
@@ -1797,18 +1898,20 @@ async function pageRaw() {
   var nLow = rows.filter(function (r) { return Number(r.reorder) > 0 && Number(r.stock) <= Number(r.reorder); }).length;
   var body = list.map(function (r) {
     var isLow = Number(r.reorder) > 0 && Number(r.stock) <= Number(r.reorder);
-    return '<tr class="click" data-raw="' + r.id + '"><td><b>' + esc(r.name) + '</b><br><span class="mut">' + esc([r.category, r.supplier].filter(Boolean).join(' \u00b7 ')) + '</span></td>' +
+    return '<tr class="click" data-raw="' + r.id + '"><td><button class="btn sm" data-reorder="' + r.id + '">Reorder</button></td><td><b>' + esc(r.name) + '</b><br><span class="mut">' + esc([r.category, r.supplier].filter(Boolean).join(' \u00b7 ')) + '</span></td>' +
       '<td class="n"><span class="pill ' + (isLow ? 'r' : 'y') + '">' + num(r.stock) + ' ' + esc(r.unit) + '</span></td><td class="n">' + (Number(r.reorder) ? num(r.reorder) + ' ' + esc(r.unit) : '-') + '</td>' +
       '<td class="n">' + (Number(r.pack_size) ? num(r.pack_size) + ' ' + esc(r.unit) : '-') + '</td><td class="n">' + (Number(r.pack_cost) ? money(r.pack_cost) : '-') + '</td></tr>'; }).join('');
   $('main').innerHTML = head('Inventory', 'Raw Materials', can('purchases') ? '<button class="btn" data-go="purchases">Purchases</button>' : '') + got[1] +
     '<div class="kpis">' + kpi('Materials', String(rows.length), '') + kpi('At reorder level', String(nLow), 'need buying', 'raw', 'low') + '</div>' +
     '<div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap"><div class="chips"><span class="chip' + (low ? '' : ' on') + '" data-lo="">All</span><span class="chip' + (low ? ' on' : '') + '" data-lo="low">At reorder level</span></div>' +
     '<input class="search" id="q" placeholder="Search material, category or supplier" value="' + esc(V.q) + '"></div>' +
-    '<table><tr><th>Material</th><th class="n">Stock</th><th class="n">Reorder at</th><th class="n">Pack</th><th class="n">Pack cost</th></tr>' + (body || '<tr><td colspan="5" class="empty">Nothing matches.</td></tr>') + '</table>' +
+    '<table><tr><th></th><th>Material</th><th class="n">Stock</th><th class="n">Reorder at</th><th class="n">Pack</th><th class="n">Pack cost</th></tr>' + (body || '<tr><td colspan="6" class="empty">Nothing matches.</td></tr>') + '</table>' +
     '<div class="mut" style="margin-top:10px">Click a material to enter a shelf count. A count moves stock only - the books are not touched. Deliveries are received in Purchases.</div></div>';
   document.querySelectorAll('[data-lo]').forEach(function (el) { el.onclick = function () { go('raw', el.getAttribute('data-lo')); }; });
   document.querySelectorAll('[data-raw]').forEach(function (tr) { tr.onclick = function () {
     openRawCount(rows.filter(function (r) { return String(r.id) === tr.getAttribute('data-raw'); })[0]); }; });
+  document.querySelectorAll('[data-reorder]').forEach(function (b) { b.onclick = function (e) {
+    e.stopPropagation(); gDrawer('rm_reorder', {id: Number(b.getAttribute('data-reorder'))}); }; });
   var qi = $('q'), t = null;
   qi.oninput = function () { clearTimeout(t); t = setTimeout(function () { V.q = qi.value; var pos = qi.value.length; go('raw', V.arg).then(function () { var n = $('q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }, 300); };
   pollIfBusy('raw', V.arg);
@@ -3852,6 +3955,182 @@ function dmTemplates(tpls) {
     draw();
   });
 }
+/* ---------------------------------------------------------------- DESKTOP MIRROR (3.99.233)
+   Every tab is the GOOS desktop tab itself: the server builds the desktop
+   page and sends what it drew - the same buttons, columns, words, forms and
+   questions - and a click here runs the desktop's own button on the server.
+   "Classic web view" (top right) goes back to the older web page of a tab. */
+var MIR = {page: '', view: {}, sel: {}, path: [], data: null};
+var MIR_SKIP = {orders: 1, dashboard: 1};
+function mirOn(page) {
+  if (MIR_SKIP[page]) return false;
+  try { return localStorage.getItem('goos_classic_' + page) !== '1'; } catch (e) { return true; }
+}
+function mirClassic(page, on) {
+  try { if (on) localStorage.setItem('goos_classic_' + page, '1'); else localStorage.removeItem('goos_classic_' + page); } catch (e) {}
+  go(page, V.arg);
+}
+async function pageMirror(page) {
+  if (MIR.page !== page) { MIR = {page: page, view: {}, sel: {}, path: [], data: null}; }
+  bwait('Opening ' + page + ' from GOOS...');
+  await mirSend([], true);
+}
+function mirViewStep() { return {set: Object.assign({}, MIR.view)}; }
+async function mirSend(extra, first) {
+  var steps = [mirViewStep()].concat(MIR.path, extra || []), d;
+  try { d = await bcall('mirror', {page: MIR.page, steps: steps}); }
+  catch (e) {
+    if (e.message === 'signin') return;
+    if (first && /does not exist/.test(e.message)) { MIR_SKIP[MIR.page] = 1; return go(MIR.page, V.arg); }
+    if (first) { $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div><div><button class="btn" id="mcl">Classic web view</button></div>'; $('mcl').onclick = function () { mirClassic(MIR.page, true); }; }
+    else alert(e.message);
+    return;
+  }
+  (d.errs || []).forEach(function (m) { alert(m); });
+  (d.msgs || []).forEach(function (m) { if (String(m).length <= 200 && String(m).indexOf('\n') < 0) uxToast(m); else gResult({msg: m}); });
+  if (d.download && d.download.length) gResult({download: d.download});
+  if (d.question) {
+    var q = d.question, ans;
+    if (q.kind === 'file') ans = await mirPickFile(q);
+    else if (q.kind === 'yesno') ans = confirm((q.title ? q.title + '\n\n' : '') + q.text);
+    else { ans = prompt((q.title ? q.title + '\n\n' : '') + q.text, q.default == null ? '' : q.default); }
+    MIR.path = MIR.path.concat(extra || [], [{answers: [ans]}]);
+    MIR.data = d; mirDraw(d);
+    return mirSend([], false);
+  }
+  if (d.dialogs && d.dialogs.length) MIR.path = MIR.path.concat(extra || []);
+  else { MIR.path = []; MIR.sel = {}; }
+  MIR.data = d;
+  mirDraw(d);
+}
+/* 3.99.235 - a file the desktop picks on the laptop is chosen here and sent
+   up with the click (Import CSV and the like). */
+function mirPickFile(q) {
+  return new Promise(function (done) {
+    var w = document.createElement('div'); w.className = 'mdlg';
+    w.innerHTML = '<div class="mdlgb card"><h1 style="font-size:20px">' + esc(q.title || 'Choose the file') + '</h1>' +
+      '<input type="file" id="mpf"' + (q.default ? ' accept="' + esc(q.default) + '"' : '') + '><div class="err" id="mpfe"></div>' +
+      '<div class="btns"><button class="btn" id="mpfx">Cancel</button><button class="btn dark" id="mpfg">Upload</button></div></div>';
+    document.body.appendChild(w);
+    $('mpfx').onclick = function () { w.remove(); done(null); };
+    $('mpfg').onclick = function () {
+      var f = $('mpf').files[0];
+      if (!f) { $('mpfe').textContent = 'Choose the file first.'; return; }
+      if (f.size > 10 * 1024 * 1024) { $('mpfe').textContent = 'That file is over 10 MB.'; return; }
+      var rd = new FileReader();
+      rd.onload = function () { var u = String(rd.result); w.remove(); done({name: f.name, b64: u.slice(u.indexOf(',') + 1)}); };
+      rd.readAsDataURL(f);
+    };
+  });
+}
+function mirKids(n) { return (n.kids || []).map(mirNode).join(''); }
+function mirNode(n) {
+  if (!n) return '';
+  var t = n.t, sd = n.side === 'right' ? ' data-r="1"' : '';
+  if (t === 'header') return '';
+  if (t === 'box') return '<div class="mbox">' + mirKids(n) + '</div>';
+  if (t === 'row') return '<div class="mrow">' + mirKids(n) + '</div>';
+  if (t === 'card') return '<div class="card mcard">' + (n.title ? '<h3>' + esc(n.title) + '</h3>' : '') + (n.sub ? '<div class="mut">' + esc(n.sub) + '</div>' : '') + mirKids(n) + '</div>';
+  if (t === 'kpis') return '<div class="kpis">' + (n.kids || []).map(function (k) { return kpi(k.cap, k.v, ''); }).join('') + '</div>';
+  if (t === 'kpi') return kpi(n.cap, n.v, '');
+  if (t === 'label') return '<span class="mlab' + (n.muted ? ' mut' : '') + '"' + sd + '>' + esc(n.text) + '</span>';
+  if (t === 'note') return '<div class="mut mnote">' + esc(n.text) + '</div>';
+  if (t === 'section') return '<h3 class="msec">' + esc(n.text) + '</h3>';
+  if (t === 'field') return '<label class="mfield"><span>' + esc(n.text) + '</span>' + mirNode(n.input) + '</label>';
+  if (t === 'button') return '<button class="btn' + (n.primary ? ' dark' : '') + (n.danger ? ' danger' : '') + '" data-mb="' + n.id + '"' + sd + (n.off ? ' disabled' : '') + '>' + esc(n.text) + '</button>';
+  if (t === 'input') {
+    var v = MIR.view[n.id] != null ? MIR.view[n.id] : n.value;
+    if (n.kind === 'select') return '<select data-mi="' + n.id + '"' + sd + (n.ev ? ' data-ev="1"' : '') + (n.events.length ? ' data-ev="1"' : '') + (n.off ? ' disabled' : '') + '>' + (n.values.indexOf(v) < 0 ? '<option>' + esc(v) + '</option>' : '') + n.values.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+    var dl = n.values.length ? 'mdl' + n.id : '';
+    return '<input data-mi="' + n.id + '"' + sd + (n.events.length ? ' data-ev="1"' : '') + (dl ? ' list="' + dl + '"' : '') + ' value="' + esc(v) + '"' + (n.off ? ' disabled' : '') + '>' +
+      (dl ? '<datalist id="' + dl + '">' + n.values.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>' : '');
+  }
+  if (t === 'check') return '<label class="mchk"' + sd + '><input type="checkbox" data-mc="' + n.id + '"' + (n.on ? ' checked' : '') + '> ' + esc(n.text) + '</label>';
+  if (t === 'radio') return '<label class="mchk"' + sd + '><input type="radio" data-mr="' + n.id + '"' + (n.on ? ' checked' : '') + '> ' + esc(n.text) + '</label>';
+  if (t === 'textarea') return '<textarea data-mi="' + n.id + '" rows="4">' + esc(n.value) + '</textarea>';
+  if (t === 'canvas') return '<div class="mut mnote">(chart - shown on GOOS desktop)</div>';
+  if (t === 'tabs') {
+    var u = 'mt' + (++GSEQ);
+    return '<div class="mtabs" id="' + u + '"><div class="mtabh">' + n.tabs.map(function (x, i) { return '<button class="btn' + (i ? '' : ' dark') + '" data-tab="' + i + '">' + esc(x.text) + '</button>'; }).join('') + '</div>' +
+      n.tabs.map(function (x, i) { return '<div class="mtabb" data-tb="' + i + '"' + (i ? ' style="display:none"' : '') + '>' + x.kids.map(mirNode).join('') + '</div>'; }).join('') + '</div>';
+  }
+  if (t === 'table') {
+    var sel = MIR.sel[n.id] || n.sel || [];
+    return '<div class="mtbl" style="overflow:auto;max-height:560px"><table data-mt="' + n.id + '"' + (n.open ? ' data-open="1"' : '') + '><tr>' + n.heads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>' +
+      (n.rows.length ? n.rows.map(function (r) { return '<tr data-k="' + esc(r[0]) + '" class="' + (sel.indexOf(r[0]) >= 0 ? 'msel ' : '') + 'mtag-' + esc(String(r[2]).split(' ')[0]) + '">' + r[1].map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('')
+        : '<tr><td colspan="' + n.heads.length + '" class="empty">' + esc(n.empty || 'Nothing here.') + '</td></tr>') + '</table>' +
+      (n.more ? '<div class="mut">' + n.more + ' more row(s) - use the filters to narrow the list.</div>' : '') + '</div>';
+  }
+  return '';
+}
+function mirDraw(d) {
+  var p = d.page || {kids: []}, hd = (p.kids || []).filter(function (k) { return k.t === 'header'; })[0] || {title: MIR.page, kids: []};
+  var btns = (hd.kids || []).map(mirNode).join('') + '<button class="btn" id="mclassic" title="The older web page of this tab">Classic web view</button>';
+  $('main').innerHTML = head(esc(hd.sub || ''), hd.title, btns) + '<div class="mirror">' + mirKids(p) + '</div>';
+  var r = $('reload'); if (r) r.onclick = function () { MIR.path = []; mirSend([], false); };
+  $('mclassic').onclick = function () { mirClassic(MIR.page, true); };
+  mirWire($('main'), null);
+  var old = document.querySelectorAll('.mdlg'); old.forEach(function (x) { x.remove(); });
+  (d.dialogs || []).forEach(function (g, i) {
+    var w = document.createElement('div'); w.className = 'mdlg';
+    w.innerHTML = '<div class="mdlgb card" style="z-index:' + (60 + i) + '"><div class="row"><div><h1 style="font-size:20px">' + esc(g.title) + '</h1>' + (g.sub ? '<div class="mut">' + esc(g.sub) + '</div>' : '') + '</div><button class="btn" data-mx="' + g.id + '">Close</button></div>' +
+      '<div class="mbox">' + mirKids(g) + '</div>' + (g.form ? '<div class="btns"><button class="btn dark" data-ms="' + g.id + '">' + esc(g.save) + '</button></div>' : '') + '</div>';
+    document.body.appendChild(w);
+    mirWire(w, g);
+  });
+}
+function mirVals(root) {
+  var o = {};
+  root.querySelectorAll('[data-mi]').forEach(function (el) { o[el.getAttribute('data-mi')] = el.value; });
+  root.querySelectorAll('[data-mc]').forEach(function (el) { o[el.getAttribute('data-mc')] = el.checked ? '1' : ''; });
+  root.querySelectorAll('[data-mr]').forEach(function (el) { if (el.checked) o[el.getAttribute('data-mr')] = '1'; });
+  return o;
+}
+function mirSelStep(root) {
+  var s = {}; root.querySelectorAll('table[data-mt]').forEach(function (t) { var id = t.getAttribute('data-mt'); if (MIR.sel[id] && MIR.sel[id].length) s[id] = MIR.sel[id]; });
+  return s;
+}
+function mirWire(root, dlg) {
+  var page = !dlg;
+  root.querySelectorAll('.mrow').forEach(function (rw) { var f = rw.querySelector('[data-r]'); if (f) f.style.marginLeft = 'auto'; });
+  root.querySelectorAll('.mtabs').forEach(function (tb) {
+    tb.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { var i = b.getAttribute('data-tab');
+      tb.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('dark', x === b); });
+      tb.querySelectorAll('[data-tb]').forEach(function (x) { x.style.display = x.getAttribute('data-tb') === i ? '' : 'none'; }); }; });
+  });
+  if (page) {
+    root.querySelectorAll('[data-mi],[data-mc],[data-mr]').forEach(function (el) {
+      var id = el.getAttribute('data-mi') || el.getAttribute('data-mc') || el.getAttribute('data-mr');
+      var upd = function () { MIR.view[id] = el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? '1' : '') : el.value; };
+      el.onchange = function () { upd(); if (el.getAttribute('data-ev') || el.type === 'checkbox' || el.type === 'radio' || el.tagName === 'SELECT') mirSend([], false); };
+      if (el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'radio') el.onkeydown = function (e) { if (e.key === 'Enter') { upd(); mirSend([], false); } };
+    });
+  }
+  root.querySelectorAll('table[data-mt]').forEach(function (t) {
+    var id = t.getAttribute('data-mt');
+    t.querySelectorAll('tr[data-k]').forEach(function (tr) {
+      tr.onclick = function (e) { var k = tr.getAttribute('data-k'), cur = MIR.sel[id] || [];
+        if (e.ctrlKey || e.metaKey) { cur = cur.indexOf(k) >= 0 ? cur.filter(function (x) { return x !== k; }) : cur.concat([k]); }
+        else cur = [k];
+        MIR.sel[id] = cur; t.querySelectorAll('tr[data-k]').forEach(function (x) { x.classList.toggle('msel', cur.indexOf(x.getAttribute('data-k')) >= 0); }); };
+      if (t.getAttribute('data-open')) tr.ondblclick = function () { var k = tr.getAttribute('data-k'); MIR.sel[id] = [k];
+        mirSend([{set: dlg ? mirVals(root) : {}, sel: mirSelStep(page ? $('main') : root), open: [id, k]}], false); };
+    });
+  });
+  root.querySelectorAll('[data-mb]').forEach(function (b) {
+    b.onclick = function () { b.disabled = true; b.textContent = 'Working...';
+      mirSend([{set: dlg ? mirVals(root) : {}, sel: Object.assign(mirSelStep($('main')), dlg ? mirSelStep(root) : {}), click: b.getAttribute('data-mb')}], false); };
+  });
+  root.querySelectorAll('[data-ms]').forEach(function (b) {
+    b.onclick = function () { b.disabled = true; b.textContent = 'Saving...';
+      mirSend([{set: mirVals(root), sel: mirSelStep(root), submit: b.getAttribute('data-ms')}], false); };
+  });
+  root.querySelectorAll('[data-mx]').forEach(function (b) {
+    b.onclick = function () { MIR.path = MIR.path.concat([{close: b.getAttribute('data-mx')}]);
+      var left = document.querySelectorAll('.mdlg').length - 1; if (left <= 0) { MIR.path = []; } root.remove(); if (left <= 0) mirSend([], false); };
+  });
+}
+
 /* ---------------------------------------------------------------- the web bridge (3.99.199)
    A page asks the GOOS Server / an open laptop to run the desktop's OWN
    function and waits for the answer - so the web shows exactly what the
@@ -3860,9 +4139,9 @@ async function bcall(fn, args) {
   var r = await rpc('goos_m_call', {p_token: S.token, p_fn: fn, p_args: JSON.stringify(args || {})});
   if (r && r.error === 'signin') { S.token = ''; save(); drawLogin('Please sign in again.'); throw new Error('signin'); }
   if (!r || !r.ok) throw new Error((r && r.error) || 'GOOS could not do this.');
-  var t0 = Date.now(), wait = 350;
+  var t0 = Date.now(), wait = 120;
   while (Date.now() - t0 < 90000) {
-    await new Promise(function (ok) { setTimeout(ok, wait); }); wait = Math.min(wait + 150, 1200);
+    await new Promise(function (ok) { setTimeout(ok, wait); }); wait = Math.min(wait + 60, 900);
     var x = await rpc('goos_m_callres', {p_token: S.token, p_id: r.id});
     if (x && x.error === 'signin') { S.token = ''; save(); drawLogin('Please sign in again.'); throw new Error('signin'); }
     if (x && x.ok && (x.status === 'done' || x.status === 'failed')) {
