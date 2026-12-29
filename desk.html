@@ -433,31 +433,63 @@ tr.click:hover td { background: #E3F7FC !important; }
 .card h2 { padding-left: 0 !important; border: 0 !important; }
 .brand small { font-size: 11px; color: #3E5A8A; }
 @media (max-width: 760px) { .dtop .rf { padding: 8px 18px; } .main { padding: 0 12px 30px; } }
-/* 3.99.233 desktop mirror */
-.mirror .mbox{display:flex;flex-direction:column;gap:10px}
+/* 3.99.233 desktop mirror - 3.99.241 any screen, phone to desktop */
+.mirror .mbox{display:flex;flex-direction:column;gap:10px;min-width:0}
 .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mcard{min-width:0}
 .mcard h3,.msec{margin:0 0 6px;font-size:15px}
 .mfield{display:flex;flex-direction:column;gap:3px;font-size:13px}
-.mfield input,.mfield select,.mfield textarea{width:100%}
+.mfield input,.mfield select,.mfield textarea{width:100%;box-sizing:border-box}
 .mchk{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.mtbl{overflow:auto;max-height:70vh;-webkit-overflow-scrolling:touch;border:1px solid #E1E7F0}
+.mtbl table{min-width:100%;border-collapse:collapse}
+.mtbl th{position:sticky;top:0;z-index:1}
+.mtbl td,.mtbl th{white-space:nowrap}
 .mtbl table tr[data-k]{cursor:pointer}
 .mtbl table tr.msel td{background:#CDEBF5}
+.mtbl .mck{width:30px;text-align:center;padding-left:6px;padding-right:2px}
+.mtbl .mck input{width:18px;height:18px;margin:0}
+.mtbl .mop{padding:2px 6px}.mtbl .mopen{padding:4px 10px;font-size:12px;min-height:0}
 .mtbl table tr.mtag-danger td,.mtbl table tr.mtag-low td,.mtbl table tr.mtag-red td,.mtbl table tr.mtag-overdue td{color:#B42318}
+.msvg{width:100%;overflow:hidden}.msvg svg.mclick{cursor:pointer}.msvg svg{width:100%;height:auto;display:block;max-height:60vh}
 .mtabh{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .mdlg{position:fixed;inset:0;background:rgba(11,20,38,.35);display:flex;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:40px 10px}
-.mdlgb{width:min(640px,96vw);display:flex;flex-direction:column;gap:10px}
+.mdlgb{width:min(640px,96vw);display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
 .btn.danger{color:#B42318}
+.mlab{margin-right:6px}
+.btn.mlink{border:0;background:none;color:#1B8FB0;padding:2px 4px;min-height:0;text-decoration:underline;box-shadow:none}
+@media (max-width: 760px) {
+  .main{padding:0 8px 28px !important}
+  .top{flex-direction:column;align-items:stretch !important;gap:8px}
+  .top .tl h1{font-size:20px}
+  .top > .btns{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .top > .btns .btn{flex:0 0 auto;white-space:nowrap}
+  .btn{min-height:40px}
+  .mrow{gap:6px}
+  .mrow [data-r]{margin-left:0 !important}
+  .mcard{padding:12px !important}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important}
+  .kpi .v{font-size:17px !important;word-break:break-word}
+  .mtbl{max-height:60vh;font-size:12.5px}
+  .mtbl td,.mtbl th{padding:7px 8px}
+  input,select,textarea{font-size:16px !important}
+  .mdlg{padding:0;align-items:stretch}
+  .mdlgb{width:100vw;min-height:100vh;border-radius:0 !important;padding:14px !important}
+  .mdlgb .btns{position:sticky;bottom:0;background:#fff;padding:8px 0;display:flex;gap:8px}
+  .mdlgb .btns .btn{flex:1}
+  .dtop{flex-wrap:wrap;gap:6px}
+}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.240) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.242) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.240'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.242'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -548,6 +580,7 @@ async function signIn() {
   }
 }
 async function signOut() {
+  IDLE.loaded = false;
   try { await rpc('goos_m_logout', {p_token: S.token}); } catch (e) {}
   S.token = ''; save(); drawLogin('');
 }
@@ -944,8 +977,8 @@ document.addEventListener('click', function (e) { if (!(e.target.closest && e.ta
 var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
   ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
   ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'],
-  ['accounting', 'Accounting', '\u2211', 'FINANCE'], ['books', 'Books & Statements', '\u2263', 'FINANCE'],
-  ['collections', 'Collections', '\u20b1', 'FINANCE'], ['allocation', 'Money Allocation', '\u2696', 'FINANCE'], ['sentinel', 'Security (Sentinel)', '\u26e8', 'ADMIN'],
+  ['accounting', 'Accounting', '\u2211', 'FINANCE'],
+  ['collections', 'Collections', '\u20b1', 'FINANCE'], ['allocation', 'Money Allocation', '\u2696', 'FINANCE'], ['sentinel', 'Security (Sentinel)', '\u26e8', 'ADMIN'], ['costs', 'Costs', '$', 'ADMIN'],
   ['loans', 'Loans', '\u25f4', 'FINANCE'], ['purchaseplan', 'Purchase Plan', '\u229e', 'FINANCE'],
   ['vendors', 'Vendor Info', '\u2637', 'FINANCE'], ['expenses', 'Expenses', '\u2296', 'FINANCE'],
   ['purchases', 'Purchases', '\u229e', 'FINANCE'],
@@ -1035,11 +1068,12 @@ function kpi(l, v, s, go, arg) {
     '</div><div class="v">' + esc(v) + '</div><div class="s">' + (s || '') + '</div></div>';
 }
 async function go(page, arg) {
+  if (!IDLE.loaded) { IDLE.loaded = true; IDLE.last = Date.now(); idleLoad(); }
   V.page = page; V.arg = arg || '';
   try { location.hash = page + (arg ? ':' + arg : ''); } catch (e) {}
   frame('<div class="empty">Loading...</div>');
   try {
-    if (mirOn(page) && !(page === 'customers' && V.arg)) await pageMirror(page);
+    if (mirOn(page)) await pageMirror(page);
     else if (page === 'orders') await pageOrders();
     else if (page === 'approvals') await pageApprovals();
     else if (page === 'pricing') await pagePricing();
@@ -1085,19 +1119,7 @@ async function go(page, arg) {
   var ec = $('ec'); if (ec) ec.onclick = function () { openCustomer(V.arg); };
   wire($('main'));
   addMore(page);
-  mirBackBtn(page);
 }
-/* 3.99.239 - a tab switched to the classic web page can go back to the
-   desktop view */
-function mirBackBtn(page) {
-  var cl = false; try { cl = localStorage.getItem('goos_classic_' + page) === '1'; } catch (e) {}
-  if (!cl || $('mback')) return;
-  var top = document.querySelector('#main .top .btns'); if (!top) return;
-  var b = document.createElement('button'); b.className = 'btn'; b.id = 'mback'; b.textContent = 'Desktop view';
-  b.onclick = function () { mirClassic(page, false); };
-  top.insertBefore(b, top.firstChild);
-}
-
 /* ---------------------------------------------------------------- order buckets */
 /* The board columns, from what GOOS records: new and confirmed orders, then
    delivered orders split by whether money is still owed and how long. */
@@ -3966,40 +3988,37 @@ function dmTemplates(tpls) {
     draw();
   });
 }
-/* ---------------------------------------------------------------- DESKTOP MIRROR (3.99.233)
+/* ---------------------------------------------------------------- DESKTOP MIRROR (3.99.233, 3.99.241)
    Every tab is the GOOS desktop tab itself: the server builds the desktop
-   page and sends what it drew - the same buttons, columns, words, forms and
-   questions - and a click here runs the desktop's own button on the server.
-   "Classic web view" (top right) goes back to the older web page of a tab. */
+   page and sends what it drew - the same buttons, columns, words, forms,
+   questions and (3.99.241) charts - and a click here runs the desktop's own
+   button on the server. There is no separate "classic" web page any more. */
 var MIR = {page: '', view: {}, sel: {}, path: [], data: null};
-var MIR_SKIP = {orders: 1, dashboard: 1};
-function mirOn(page) {
-  if (MIR_SKIP[page]) return false;
-  try { return localStorage.getItem('goos_classic_' + page) !== '1'; } catch (e) { return true; }
-}
-function mirClassic(page, on) {
-  try { if (on) localStorage.setItem('goos_classic_' + page, '1'); else localStorage.removeItem('goos_classic_' + page); } catch (e) {}
-  go(page, V.arg);
-}
+/* the web's addresses for tabs whose desktop name differs */
+var W2D = {orders: 'logistics', production: 'prodsched', settings: 'general_settings', advisor: 'strategy_advisor'};
+var D2W = {}; Object.keys(W2D).forEach(function (k) { D2W[W2D[k]] = k; });
+var MIR_SKIP = {};
+function mirOn(page) { return !MIR_SKIP[page]; }
 async function pageMirror(page) {
   if (MIR.page !== page) { MIR = {page: page, view: {}, sel: {}, path: [], data: null}; }
-  bwait('Opening ' + page + ' from GOOS...');
+  bwait('Opening from GOOS...');
   await mirSend([], true);
 }
 function mirViewStep() { return {set: Object.assign({}, MIR.view)}; }
 async function mirSend(extra, first) {
   var steps = [mirViewStep()].concat(MIR.path, extra || []), d;
-  try { d = await bcall('mirror', {page: MIR.page, steps: steps}); }
+  try { d = await bcall('mirror', {page: W2D[MIR.page] || MIR.page, steps: steps}); }
   catch (e) {
     if (e.message === 'signin') return;
     if (first && /does not exist/.test(e.message)) { MIR_SKIP[MIR.page] = 1; return go(MIR.page, V.arg); }
-    if (first) { $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div><div><button class="btn" id="mcl">Classic web view</button></div>'; $('mcl').onclick = function () { mirClassic(MIR.page, true); }; }
+    if (first) { $('main').innerHTML = '<div class="card alert">' + esc(e.message) + '</div><div><button class="btn" id="magain">Try again</button></div>'; $('magain').onclick = function () { mirSend([], true); }; }
     else alert(e.message);
     return;
   }
   (d.errs || []).forEach(function (m) { alert(m); });
   (d.msgs || []).forEach(function (m) { if (String(m).length <= 200 && String(m).indexOf('\n') < 0) uxToast(m); else gResult({msg: m}); });
   if (d.download && d.download.length) gResult({download: d.download});
+  (d.urls || []).forEach(function (u) { if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener'); else if (/^(viber|whatsapp|fb-messenger|sms|tel|mailto|instagram|tg):/i.test(u)) window.location.href = u; });
   if (d.question) {
     var q = d.question, ans;
     if (q.kind === 'file') ans = await mirPickFile(q);
@@ -4009,6 +4028,7 @@ async function mirSend(extra, first) {
     MIR.data = d; mirDraw(d);
     return mirSend([], false);
   }
+  if (d.nav && !(d.dialogs && d.dialogs.length)) { MIR.path = []; MIR.sel = {}; return go(D2W[d.nav] || d.nav, ''); }
   if (d.dialogs && d.dialogs.length) MIR.path = MIR.path.concat(extra || []);
   else { MIR.path = []; MIR.sel = {}; }
   MIR.data = d;
@@ -4034,6 +4054,44 @@ function mirPickFile(q) {
     };
   });
 }
+/* 3.99.241 - a chart or map the desktop drew, as a picture that scales to
+   any screen */
+var TKCOL = {white: '#fff', black: '#000', red: '#d00', green: '#080', blue: '#00f', gray: '#888', grey: '#888'};
+function mirCol(c) { if (!c) return 'none'; return TKCOL[c] || c; }
+function mirSvg(n) {
+  var out = [];
+  n.items.forEach(function (it) {
+    var p = it.p, f = mirCol(it.fill), o = mirCol(it.outline), sw = it.width || 1, dash = it.dash ? ' stroke-dasharray="4 3"' : '';
+    if (it.t === 'line' && p.length >= 4) {
+      var pts = []; for (var i = 0; i + 1 < p.length; i += 2) pts.push(p[i] + ',' + p[i + 1]);
+      out.push('<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + (it.fill ? f : '#000') + '" stroke-width="' + sw + '"' + dash + ' stroke-linejoin="round"/>');
+    } else if ((it.t === 'rect' || it.t === 'oval') && p.length >= 4) {
+      var x = Math.min(p[0], p[2]), y = Math.min(p[1], p[3]), w = Math.abs(p[2] - p[0]), h = Math.abs(p[3] - p[1]);
+      var st = ' fill="' + f + '" stroke="' + (it.outline === '' && it.t === 'oval' ? 'none' : (it.outline ? o : '#000')) + '" stroke-width="' + (it.outline === '' ? 0 : sw) + '"' + dash;
+      if (it.t === 'rect') out.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + st + '/>');
+      else out.push('<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + (w / 2) + '" ry="' + (h / 2) + '"' + st + '/>');
+    } else if (it.t === 'poly' && p.length >= 6) {
+      var pp = []; for (var j = 0; j + 1 < p.length; j += 2) pp.push(p[j] + ',' + p[j + 1]);
+      out.push('<polygon points="' + pp.join(' ') + '" fill="' + f + '" stroke="' + (it.outline ? o : 'none') + '" stroke-width="' + sw + '"/>');
+    } else if (it.t === 'arc' && p.length >= 4) {
+      var cx = (p[0] + p[2]) / 2, cy = (p[1] + p[3]) / 2, rx = Math.abs(p[2] - p[0]) / 2, ry = Math.abs(p[3] - p[1]) / 2;
+      var a0 = -it.start * Math.PI / 180, a1 = -(it.start + it.extent) * Math.PI / 180;
+      var x0 = cx + rx * Math.cos(a0), y0 = cy + ry * Math.sin(a0), x1 = cx + rx * Math.cos(a1), y1 = cy + ry * Math.sin(a1);
+      var large = Math.abs(it.extent) > 180 ? 1 : 0, sweep = it.extent > 0 ? 0 : 1;
+      var dd = it.style === 'arc' ? 'M' + x0 + ',' + y0 + ' A' + rx + ',' + ry + ' 0 ' + large + ',' + sweep + ' ' + x1 + ',' + y1
+        : 'M' + cx + ',' + cy + ' L' + x0 + ',' + y0 + ' A' + rx + ',' + ry + ' 0 ' + large + ',' + sweep + ' ' + x1 + ',' + y1 + ' Z';
+      out.push('<path d="' + dd + '" fill="' + (it.style === 'arc' ? 'none' : f) + '" stroke="' + (it.outline ? o : (it.style === 'arc' ? f : 'none')) + '" stroke-width="' + sw + '"/>');
+    } else if (it.t === 'text' && p.length >= 2) {
+      var an = it.anchor || 'center', ta = /w/.test(an) ? 'start' : (/e/.test(an) ? 'end' : 'middle');
+      var bl = /^n/.test(an) ? 'hanging' : (/^s/.test(an) ? 'auto' : 'middle');
+      String(it.text).split('\n').forEach(function (ln, k) {
+        out.push('<text x="' + p[0] + '" y="' + (p[1] + k * it.size * 1.3) + '" text-anchor="' + ta + '" dominant-baseline="' + bl + '" font-size="' + (it.size * 1.33) +
+          '" font-weight="' + (it.bold ? 700 : 400) + '" fill="' + (it.fill ? f : '#000') + '">' + esc(ln) + '</text>');
+      });
+    }
+  });
+  return '<div class="msvg"><svg' + (n.click ? ' data-mcv="' + n.id + '" data-w="' + n.w + '" data-h="' + n.h + '" class="mclick"' : '') + ' viewBox="0 0 ' + n.w + ' ' + n.h + '" preserveAspectRatio="xMidYMid meet" style="' + (n.bg ? 'background:' + esc(mirCol(n.bg)) + ';' : '') + '">' + out.join('') + '</svg></div>';
+}
 function mirKids(n) { return (n.kids || []).map(mirNode).join(''); }
 function mirNode(n) {
   if (!n) return '';
@@ -4044,15 +4102,16 @@ function mirNode(n) {
   if (t === 'card') return '<div class="card mcard">' + (n.title ? '<h3>' + esc(n.title) + '</h3>' : '') + (n.sub ? '<div class="mut">' + esc(n.sub) + '</div>' : '') + mirKids(n) + '</div>';
   if (t === 'kpis') return '<div class="kpis">' + (n.kids || []).map(function (k) { return kpi(k.cap, k.v, ''); }).join('') + '</div>';
   if (t === 'kpi') return kpi(n.cap, n.v, '');
+  if (t === 'svg') return mirSvg(n);
   if (t === 'label') return '<span class="mlab' + (n.muted ? ' mut' : '') + '"' + sd + '>' + esc(n.text) + '</span>';
   if (t === 'note') return '<div class="mut mnote">' + esc(n.text) + '</div>';
   if (t === 'section') return '<h3 class="msec">' + esc(n.text) + '</h3>';
   if (t === 'field') return '<label class="mfield"><span>' + esc(n.text) + '</span>' + mirNode(n.input) + '</label>';
-  if (t === 'button') return '<button class="btn' + (n.primary ? ' dark' : '') + (n.danger ? ' danger' : '') + '" data-mb="' + n.id + '"' + sd + (n.off ? ' disabled' : '') + '>' + esc(n.text) + '</button>';
+  if (t === 'button') return '<button class="btn' + (n.primary ? ' dark' : '') + (n.danger ? ' danger' : '') + (n.link ? ' mlink' : '') + '" data-mb="' + n.id + '"' + sd + (n.off ? ' disabled' : '') + '>' + esc(n.text) + '</button>';
   if (t === 'input') {
-    var v = MIR.view[n.id] != null ? MIR.view[n.id] : n.value;
-    if (n.kind === 'select') return '<select data-mi="' + n.id + '"' + sd + (n.ev ? ' data-ev="1"' : '') + (n.events.length ? ' data-ev="1"' : '') + (n.off ? ' disabled' : '') + '>' + (n.values.indexOf(v) < 0 ? '<option>' + esc(v) + '</option>' : '') + n.values.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
     if (n.kind === 'password') return '<input type="password" autocomplete="new-password" data-mi="' + n.id + '"' + sd + '>';
+    var v = MIR.view[n.id] != null ? MIR.view[n.id] : n.value;
+    if (n.kind === 'select') return '<select data-mi="' + n.id + '"' + sd + (n.events.length ? ' data-ev="1"' : '') + (n.off ? ' disabled' : '') + '>' + (n.values.indexOf(v) < 0 ? '<option>' + esc(v) + '</option>' : '') + n.values.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
     var dl = n.values.length ? 'mdl' + n.id : '';
     return '<input data-mi="' + n.id + '"' + sd + (n.events.length ? ' data-ev="1"' : '') + (dl ? ' list="' + dl + '"' : '') + ' value="' + esc(v) + '"' + (n.off ? ' disabled' : '') + '>' +
       (dl ? '<datalist id="' + dl + '">' + n.values.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>' : '');
@@ -4060,28 +4119,28 @@ function mirNode(n) {
   if (t === 'check') return '<label class="mchk"' + sd + '><input type="checkbox" data-mc="' + n.id + '"' + (n.on ? ' checked' : '') + '> ' + esc(n.text) + '</label>';
   if (t === 'radio') return '<label class="mchk"' + sd + '><input type="radio" data-mr="' + n.id + '"' + (n.on ? ' checked' : '') + '> ' + esc(n.text) + '</label>';
   if (t === 'textarea') return '<textarea data-mi="' + n.id + '" rows="4">' + esc(n.value) + '</textarea>';
-  if (t === 'canvas') return '<div class="mut mnote">(chart - shown on GOOS desktop)</div>';
   if (t === 'tabs') {
     var u = 'mt' + (++GSEQ);
     return '<div class="mtabs" id="' + u + '"><div class="mtabh">' + n.tabs.map(function (x, i) { return '<button class="btn' + (i ? '' : ' dark') + '" data-tab="' + i + '">' + esc(x.text) + '</button>'; }).join('') + '</div>' +
       n.tabs.map(function (x, i) { return '<div class="mtabb" data-tb="' + i + '"' + (i ? ' style="display:none"' : '') + '>' + x.kids.map(mirNode).join('') + '</div>'; }).join('') + '</div>';
   }
   if (t === 'table') {
+    /* a tick box on every row (several rows, even on a phone) and, where the
+       desktop opens a row by double-clicking, an Open button */
     var sel = MIR.sel[n.id] || n.sel || [];
-    return '<div class="mtbl" style="overflow:auto;max-height:560px"><table data-mt="' + n.id + '"' + (n.open ? ' data-open="1"' : '') + '><tr>' + n.heads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>' +
-      (n.rows.length ? n.rows.map(function (r) { return '<tr data-k="' + esc(r[0]) + '" class="' + (sel.indexOf(r[0]) >= 0 ? 'msel ' : '') + 'mtag-' + esc(String(r[2]).split(' ')[0]) + '">' + r[1].map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('')
-        : '<tr><td colspan="' + n.heads.length + '" class="empty">' + esc(n.empty || 'Nothing here.') + '</td></tr>') + '</table>' +
+    return '<div class="mtbl"><table data-mt="' + n.id + '"' + (n.open ? ' data-open="1"' : '') + '><tr><th class="mck"></th>' + n.heads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + (n.open ? '<th></th>' : '') + '</tr>' +
+      (n.rows.length ? n.rows.map(function (r) { var on = sel.indexOf(r[0]) >= 0; return '<tr data-k="' + esc(r[0]) + '" class="' + (on ? 'msel ' : '') + 'mtag-' + esc(String(r[2]).split(' ')[0]) + '"><td class="mck"><input type="checkbox"' + (on ? ' checked' : '') + '></td>' + r[1].map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + (n.open ? '<td class="mop"><button class="btn mopen">Open</button></td>' : '') + '</tr>'; }).join('')
+        : '<tr><td colspan="' + (n.heads.length + 2) + '" class="empty">' + esc(n.empty || 'Nothing here.') + '</td></tr>') + '</table>' +
       (n.more ? '<div class="mut">' + n.more + ' more row(s) - use the filters to narrow the list.</div>' : '') + '</div>';
   }
   return '';
 }
 function mirDraw(d) {
   var p = d.page || {kids: []}, hd = (p.kids || []).filter(function (k) { return k.t === 'header'; })[0] || {title: MIR.page, kids: []};
-  var btns = (hd.kids || []).map(mirNode).join('') + '<button class="btn" id="mclassic" title="The older web page of this tab">Classic web view</button>';
-  $('main').innerHTML = head(esc(hd.sub || ''), hd.title, btns) + '<div class="mirror">' + mirKids(p) + '</div>';
+  $('main').innerHTML = head(esc(hd.sub || ''), hd.title, (hd.kids || []).map(mirNode).join('')) + '<div class="mirror">' + mirKids(p) + '</div>';
   var r = $('reload'); if (r) r.onclick = function () { MIR.path = []; mirSend([], false); };
-  $('mclassic').onclick = function () { mirClassic(MIR.page, true); };
   mirWire($('main'), null);
+  addMore(V.page);
   var old = document.querySelectorAll('.mdlg'); old.forEach(function (x) { x.remove(); });
   (d.dialogs || []).forEach(function (g, i) {
     var w = document.createElement('div'); w.className = 'mdlg';
@@ -4120,14 +4179,27 @@ function mirWire(root, dlg) {
   }
   root.querySelectorAll('table[data-mt]').forEach(function (t) {
     var id = t.getAttribute('data-mt');
+    var paint = function () { var cur = MIR.sel[id] || []; t.querySelectorAll('tr[data-k]').forEach(function (x) { var on = cur.indexOf(x.getAttribute('data-k')) >= 0; x.classList.toggle('msel', on); var cb = x.querySelector('.mck input'); if (cb) cb.checked = on; }); };
     t.querySelectorAll('tr[data-k]').forEach(function (tr) {
-      tr.onclick = function (e) { var k = tr.getAttribute('data-k'), cur = MIR.sel[id] || [];
-        if (e.ctrlKey || e.metaKey) { cur = cur.indexOf(k) >= 0 ? cur.filter(function (x) { return x !== k; }) : cur.concat([k]); }
+      var k = tr.getAttribute('data-k');
+      tr.onclick = function (e) {
+        if (e.target.closest('.mopen')) return;
+        var cur = MIR.sel[id] || [];
+        if (e.target.closest('.mck') || e.ctrlKey || e.metaKey) cur = cur.indexOf(k) >= 0 ? cur.filter(function (x) { return x !== k; }) : cur.concat([k]);
         else cur = [k];
-        MIR.sel[id] = cur; t.querySelectorAll('tr[data-k]').forEach(function (x) { x.classList.toggle('msel', cur.indexOf(x.getAttribute('data-k')) >= 0); }); };
-      if (t.getAttribute('data-open')) tr.ondblclick = function () { var k = tr.getAttribute('data-k'); MIR.sel[id] = [k];
+        MIR.sel[id] = cur; paint(); };
+      var open = function () { MIR.sel[id] = [k];
         mirSend([{set: dlg ? mirVals(root) : {}, sel: mirSelStep(page ? $('main') : root), open: [id, k]}], false); };
+      if (t.getAttribute('data-open')) { tr.ondblclick = open; var ob = tr.querySelector('.mopen'); if (ob) ob.onclick = function (e) { e.stopPropagation(); open(); }; }
     });
+  });
+  root.querySelectorAll('svg[data-mcv]').forEach(function (sv) {
+    sv.onclick = function (e) {
+      var r = sv.getBoundingClientRect(), w = Number(sv.getAttribute('data-w')), h = Number(sv.getAttribute('data-h'));
+      var k = Math.min(r.width / w, r.height / h), ox = (r.width - w * k) / 2, oy = (r.height - h * k) / 2;
+      var x = (e.clientX - r.left - ox) / k, y = (e.clientY - r.top - oy) / k;
+      mirSend([{set: dlg ? mirVals(root) : {}, click_at: [sv.getAttribute('data-mcv'), Math.round(x), Math.round(y)]}], false);
+    };
   });
   root.querySelectorAll('[data-mb]').forEach(function (b) {
     b.onclick = function () { b.disabled = true; b.textContent = 'Working...';
@@ -4142,6 +4214,30 @@ function mirWire(root, dlg) {
       var left = document.querySelectorAll('.mdlg').length - 1; if (left <= 0) { MIR.path = []; } root.remove(); if (left <= 0) mirSend([], false); };
   });
 }
+
+/* ---------------------------------------------------------------- idle sign-out (3.99.241)
+   For data safety a browser nobody is using signs itself out: after the
+   minutes set in General Settings (15 to start), with a one-minute countdown
+   that any tap or key cancels. */
+var IDLE = {min: 15, last: Date.now(), box: null, timer: null};
+function idleSeen() { IDLE.last = Date.now(); if (IDLE.box) { IDLE.box.remove(); IDLE.box = null; } }
+['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { window.addEventListener(ev, function () { if (!IDLE.box) IDLE.last = Date.now(); }, {passive: true, capture: true}); });
+async function idleLoad() { try { var p = await bcall('web_prefs', {}); if (p && p.idle_min) IDLE.min = Number(p.idle_min) || 15; } catch (e) {} }
+function idleTick() {
+  if (!S || !S.token) return;
+  var left = IDLE.min * 60000 - (Date.now() - IDLE.last);
+  if (left <= 0) { if (IDLE.box) { IDLE.box.remove(); IDLE.box = null; } signOut(); return; }
+  if (left <= 60000) {
+    if (!IDLE.box) {
+      IDLE.box = document.createElement('div'); IDLE.box.className = 'mdlg';
+      IDLE.box.innerHTML = '<div class="mdlgb card" style="text-align:center"><h1 style="font-size:20px">Still there?</h1><div class="mut">For safety, GOOS signs out when nobody is using it.</div><div style="font-size:42px;font-weight:700;margin:10px 0" id="idlesec">60</div><button class="btn dark" id="idlestay">Stay signed in</button></div>';
+      document.body.appendChild(IDLE.box);
+      $('idlestay').onclick = idleSeen;
+    }
+    var el = $('idlesec'); if (el) el.textContent = String(Math.ceil(left / 1000));
+  }
+}
+setInterval(idleTick, 1000);
 
 /* ---------------------------------------------------------------- the web bridge (3.99.199)
    A page asks the GOOS Server / an open laptop to run the desktop's OWN
@@ -4162,7 +4258,7 @@ async function bcall(fn, args) {
       return res.data;
     }
   }
-  throw new Error(r.laptops ? 'GOOS is taking long - try again in a moment.' : 'No GOOS laptop or GOOS Server is on - open GOOS on a laptop, then try again.');
+  throw new Error('The GOOS Server did not answer in time - it may be restarting. Try again in a minute.');
 }
 function bwait(msg) { $('main').innerHTML = '<div class="card empty">' + esc(msg || 'Getting it from GOOS...') + '</div>'; }
 async function bact(btn, errEl, fn, args, after) {
