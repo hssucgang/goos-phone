@@ -484,12 +484,12 @@ tr.click:hover td { background: #E3F7FC !important; }
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.244) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.245) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.244'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.245'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -1028,7 +1028,7 @@ function frame(inner) {
     nav + '</nav><div class="me"><b>' + esc(S.name) + '</b><span>' + esc(S.role) + '</span>' +
     '<button id="tfa" class="btn sm" style="width:100%;margin-bottom:6px">Two-step sign-in</button><button id="out">Sign out</button><div class="foot" style="color:#AEB6C8;margin-top:8px">GOOS Web ' + esc(CFG.version) + '</div></div></aside>' +
     '<div class="mwrap"><div class="dtop"><span class="st" id="dstat">All good</span><button class="rf" id="drefresh">\u21bb  Refresh</button>' +
-    '<span class="rt"><span id="donline">' + esc(S.name) + '</span>' + (can('calendar') ? '<a data-go="calendar">Calendar</a>' : '') + '</span></div>' +
+    '<span class="rt"><span id="donline">' + esc(S.name) + '</span>' + '<a data-go="calendar">Calendar</a>' + '</span></div>' +
     '<main class="main" id="main">' + inner + '</main></div></div><button id="totop" title="Back to the top" style="position:fixed;right:18px;bottom:18px;display:none;border:0;border-radius:50%;width:42px;height:42px;background:#18233F;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:7">\u2191</button>';
   $('out').onclick = signOut;
   $('drefresh').onclick = function () { var r = $('reload'); if (r) r.click(); else go(V.page, V.arg); };
@@ -4033,7 +4033,32 @@ async function mirSend(extra, first) {
   else { MIR.path = []; MIR.sel = {}; }
   MIR.data = d;
   mirDraw(d);
+  LIVE.v = null;
 }
+/* 3.99.245 - live: every few seconds ask the server one number - how many
+   saves there have been anywhere - and when it moved, redraw this tab with
+   the same filters. Never while a form, question or menu is open, a row is
+   ticked, you are typing, or the tab is hidden. */
+var LIVE = {v: null, at: 0, busy: false, input: 0};
+['keydown', 'pointerdown', 'input'].forEach(function (ev) { document.addEventListener(ev, function () { LIVE.input = Date.now(); }, true); });
+setInterval(async function () {
+  if (LIVE.busy || !S.token || document.hidden || !MIR.page || V.page !== MIR.page || !MIR.data) return;
+  LIVE.busy = true;
+  try {
+    var r = await rpc('goos_m_ver', {p_token: S.token});
+    if (!r || !r.ok) return;
+    if (LIVE.v === null || r.v < LIVE.v) { LIVE.v = r.v; return; }
+    if (r.v === LIVE.v) return;
+    var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if (MIR.path.length || Object.keys(MIR.sel || {}).some(function (k) { return (MIR.sel[k] || []).length; }) || typing || document.querySelector('.mdlg, .drawer-bg') ||
+        Date.now() - LIVE.input < 3000 || Date.now() - LIVE.at < 12000) return;
+    LIVE.v = r.v; LIVE.at = Date.now();
+    var y = window.scrollY;
+    await mirSend([], false);
+    LIVE.v = null;
+    window.scrollTo(0, y);
+  } catch (e) {} finally { LIVE.busy = false; }
+}, 5000);
 /* 3.99.235 - a file the desktop picks on the laptop is chosen here and sent
    up with the click (Import CSV and the like). */
 function mirPickFile(q) {
