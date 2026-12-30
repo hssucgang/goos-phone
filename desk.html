@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GOOS Web</title>
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root { --navy: #18233F; --gold: #D9A441; --ground: #F4F3EE; --ink: #1B1F2A; --muted: #5B6273;
   --line: #E6E4DC; --soft: #ECEAE3; --green: #2E7D4F; --blue: #2F5DA8; --orange: #B4501A; --red: #8E2A14; }
@@ -479,17 +481,156 @@ tr.click:hover td { background: #E3F7FC !important; }
   .mdlgb .btns .btn{flex:1}
   .dtop{flex-wrap:wrap;gap:6px}
 }
+/* ===== 3.99.246 GOOS Console - a work-app look (Asana / monday / Sprout):
+   light sidebar, one search box for everything, starred tabs, status
+   colours, roomy rows, big touch targets, bottom bar on phones ===== */
+html body { --c-bg: #F6F7FB; --c-side: #FFFFFF; --c-ink: #1F2433; --c-mut: #6B7186; --c-line: #E7E9F0;
+  --c-acc: #5B5BD6; --c-acc2: #EEF0FF; --c-ok: #00A66E; --c-warn: #F2A100; --c-bad: #E2445C; --c-r: 10px;
+  background: var(--c-bg) !important; color: var(--c-ink) !important;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif !important; font-size: 14px; }
+.side { background: var(--c-side) !important; border-right: 1px solid var(--c-line); width: 248px; padding: 16px 10px !important; }
+.brand { color: var(--c-ink) !important; font-size: 18px !important; display: flex; align-items: center; gap: 10px; padding: 2px 10px 6px !important; }
+.brand:before { content: "G"; width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #5B5BD6, #9B6BFF); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex: none; }
+.brand small { display: none !important; }
+.rule { display: none !important; }
+.nav { color: #3A4054 !important; border-radius: 8px !important; padding: 8px 10px !important; font-size: 14px !important; gap: 10px; min-height: 36px; }
+.nav span:first-child { width: 22px; text-align: center; flex: none; }
+.nav:hover { background: #F1F2F7 !important; }
+.nav.on { background: var(--c-acc2) !important; color: var(--c-acc) !important; font-weight: 600 !important; }
+.nav.on span { color: var(--c-acc) !important; }
+.slist .nav { padding-left: 14px !important; }
+.shead { color: var(--c-mut); padding: 14px 10px 4px !important; font-size: 11px !important; }
+.shead span { color: var(--c-mut) !important; }
+.shead .cnt { display: none; }
+.me { border-top: 1px solid var(--c-line) !important; color: var(--c-ink) !important; }
+.me span { color: var(--c-mut) !important; }
+.me button, .me .btn { background: #F1F2F7 !important; color: var(--c-ink) !important; border-radius: 8px !important; }
+.navs::-webkit-scrollbar-thumb { background: #D9DCE6; }
+.dtop { background: rgba(246,247,251,.92) !important; backdrop-filter: blur(8px); border-bottom: 1px solid var(--c-line) !important; padding: 10px 28px !important; }
+.dtop .rf { background: #fff !important; color: var(--c-ink) !important; border: 1px solid var(--c-line) !important; border-radius: 8px !important; padding: 8px 14px !important; font-weight: 600; }
+.dtop .rf:hover { background: #F1F2F7 !important; }
+.dtop .rt a { color: var(--c-acc) !important; }
+.gsearch { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--c-line); border-radius: 10px;
+  padding: 8px 12px; color: var(--c-mut); cursor: text; font-size: 14px; }
+.gsearch:hover { border-color: #C9CDE0; }
+.gsearch kbd { margin-left: auto; font: 11px Inter, system-ui; background: #F1F2F7; border-radius: 5px; padding: 2px 6px; color: var(--c-mut); }
+.main { background: var(--c-bg) !important; padding: 20px 28px 40px !important; gap: 16px !important; }
+.top { border-bottom: 0 !important; padding-bottom: 0 !important; }
+.top .ibox { width: 40px !important; height: 40px !important; border-radius: 10px; background: var(--c-acc2) !important; color: var(--c-acc) !important; border: 0 !important; font-size: 19px !important; }
+.top h1, h1 { font-size: 24px !important; font-weight: 700 !important; letter-spacing: -.2px; }
+.star { background: none; border: 0; cursor: pointer; font-size: 20px; color: #C3C7D6; margin-left: 8px; padding: 2px 4px; line-height: 1; }
+.star.on { color: #F2A100; }
+.top h1 .star, h1 .star { -webkit-text-fill-color: #C3C7D6 !important; } .top h1 .star.on, h1 .star.on { -webkit-text-fill-color: #F2A100 !important; }
+.card, html[data-theme="dark"] .card { border-radius: var(--c-r) !important; border: 1px solid var(--c-line) !important; box-shadow: 0 1px 2px rgba(20,24,40,.04) !important; }
+.kpi { border-top: 0 !important; border-left: 4px solid var(--c-acc) !important; }
+.kpi .v { color: var(--c-ink) !important; }
+.btn, html[data-theme="dark"] .btn { border-radius: 8px !important; border: 1px solid var(--c-line) !important; background: #fff !important; color: var(--c-ink) !important; min-height: 36px; padding: 7px 14px !important; }
+.btn:hover { background: #F1F2F7 !important; }
+.btn.dark, html[data-theme="dark"] .btn.dark { background: var(--c-acc) !important; border-color: var(--c-acc) !important; color: #fff !important; }
+.btn.dark:hover { background: #4949C4 !important; }
+.btn.danger, .btn.red { background: #fff !important; color: var(--c-bad) !important; border-color: #F4C2CB !important; }
+.btn.danger:hover { background: #FDECEF !important; }
+.btn.mlink { border: 0 !important; color: var(--c-acc) !important; background: none !important; }
+.search, input, select, textarea, .fl input, .fl select, .fl textarea { border-radius: 8px !important; border: 1px solid #DADDE8 !important; min-height: 36px; padding: 7px 10px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #C9CBF6; border-color: var(--c-acc) !important; }
+.chip { border-radius: 999px !important; }
+.chip.on { background: var(--c-acc) !important; border-color: var(--c-acc) !important; }
+table { border: 0 !important; }
+th, .card table thead th, .card table tr:first-child th { background: #FAFBFD !important; color: var(--c-mut) !important; font-weight: 600 !important; font-size: 12px !important;
+  text-align: left; padding: 10px 10px !important; border-bottom: 1px solid var(--c-line) !important; }
+td { padding: 10px 10px !important; border-top: 1px solid #F0F1F5 !important; }
+tr:nth-child(even) td { background: transparent; }
+.mtbl { border: 1px solid var(--c-line) !important; border-radius: var(--c-r); background: #fff; }
+.mtbl table tr[data-k]:hover td, tr.click:hover td { background: #F7F7FE !important; }
+.mtbl table tr.msel td { background: var(--c-acc2) !important; }
+.mtbl table tr.mtag-danger td:first-of-type, .mtbl table tr.mtag-overdue td:first-of-type { box-shadow: inset 3px 0 0 var(--c-bad); }
+.mtbl table tr.mtag-warn td:first-of-type, .mtbl table tr.mtag-low td:first-of-type { box-shadow: inset 3px 0 0 var(--c-warn); }
+.st-pill { display: inline-block; min-width: 92px; text-align: center; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #fff; }
+.st-g { background: var(--c-ok); } .st-y { background: var(--c-warn); } .st-r { background: var(--c-bad); } .st-b { background: #579BFC; } .st-n { background: #C4C4C4; }
+.pill { border-radius: 6px !important; }
+.mdlg { background: rgba(20,24,40,.45) !important; }
+.mdlgb { border-radius: 14px !important; box-shadow: 0 20px 60px rgba(20,24,40,.25) !important; }
+.drawer { border-left: 0 !important; border-radius: 14px 0 0 14px !important; }
+.login-wrap { background: linear-gradient(135deg, #5B5BD6, #9B6BFF) !important; }
+.login { border-radius: 16px !important; border-top: 0 !important; box-shadow: 0 20px 60px rgba(20,24,40,.25); }
+#totop { background: var(--c-acc) !important; border-radius: 50% !important; }
+/* the search-everything box (Ctrl+K) */
+.pal-bg { position: fixed; inset: 0; background: rgba(20,24,40,.45); z-index: 90; display: flex; justify-content: center; align-items: flex-start; padding: 10vh 12px; }
+.pal { width: min(620px, 100%); background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(20,24,40,.3); overflow: hidden; }
+.pal input { width: 100%; border: 0 !important; border-bottom: 1px solid var(--c-line) !important; border-radius: 0 !important; padding: 16px 18px !important; font-size: 16px; outline: 0 !important; }
+.pal ul { list-style: none; margin: 0; padding: 6px; max-height: 55vh; overflow: auto; }
+.pal li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.pal li .ic { width: 28px; height: 28px; border-radius: 7px; background: var(--c-acc2); color: var(--c-acc); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.pal li small { color: var(--c-mut); margin-left: auto; font-size: 12px; }
+.pal li.on { background: var(--c-acc2); }
+.pal .ph { padding: 8px 12px 2px; font-size: 11px; color: var(--c-mut); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+/* phones: a bottom bar for the four things staff do most */
+.bbar { display: none; }
+@media (max-width: 760px) {
+  .mtop { background: #fff !important; color: var(--c-ink) !important; border-bottom: 1px solid var(--c-line) !important; }
+  .mtop button, .mtop b { color: var(--c-ink) !important; }
+  .side { box-shadow: none; }
+  .dtop { padding: 8px 12px !important; } .dtop .rt { display: none !important; } .dtop .st { display: none; }
+  .gsearch kbd { display: none; }
+  .main { padding: 12px 10px 90px !important; }
+  .bbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--c-line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .bbar button { flex: 1; background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--c-mut); padding: 4px 0; cursor: pointer; }
+  .bbar button b { font-size: 20px; line-height: 1; font-weight: 400; }
+  .bbar button.on { color: var(--c-acc); }
+  #totop { bottom: 78px !important; }
+  .btn { min-height: 42px; }
+}
+/* ===== 3.99.247 Grain Ola brand book: Wisteria Blue the fun colour, Bright
+   Snow and Carbon Black for black and white, Prussian and Glaucous Blue,
+   Sea Grass and Mint Leaf, Old Lace; Poppins for everything, headings in
+   capitals ===== */
+html body { --c-bg: #F7F7F7; --c-ink: #1C1C1C; --c-mut: #5E6470; --c-line: #E4E4E4;
+  --c-acc: #547DB5; --c-acc2: #E3EBF8; --c-ok: #45A994; --c-warn: #E0A33A; --c-bad: #D2544F;
+  font-family: Poppins, "Segoe UI", system-ui, sans-serif !important; }
+.brand { color: #00254F !important; font-weight: 700 !important; letter-spacing: .5px; }
+.brand:before { background: #89AAE2 !important; color: #00254F !important; border-radius: 10px; }
+.nav.on { background: #E3EBF8 !important; color: #00254F !important; }
+.nav.on span { color: #547DB5 !important; }
+.shead, .shead span { color: #8A8F99 !important; }
+.top h1, h1 { color: #00254F !important; -webkit-text-fill-color: #00254F !important; text-transform: uppercase; letter-spacing: .6px; font-weight: 700 !important; }
+.mdlgb h1, .pal h1 { text-transform: none; }
+.top .ibox { background: #89AAE2 !important; color: #00254F !important; }
+.card h2, .mcard h3, .msec { color: #00254F; }
+.btn.dark, html[data-theme="dark"] .btn.dark { background: #547DB5 !important; border-color: #547DB5 !important; }
+.btn.dark:hover { background: #00254F !important; border-color: #00254F !important; }
+.kpi { border-left-color: #89AAE2 !important; }
+.kpi .v { color: #00254F !important; }
+.chip.on { background: #547DB5 !important; border-color: #547DB5 !important; }
+th, .card table thead th, .card table tr:first-child th { background: #F4EEE1 !important; color: #00254F !important; }
+.mtbl table tr[data-k]:hover td, tr.click:hover td { background: #F1F5FC !important; }
+.mtbl table tr.msel td { background: #DCE6F7 !important; }
+.st-g { background: #45A994; } .st-y { background: #E0A33A; } .st-r { background: #D2544F; } .st-b { background: #547DB5; } .st-n { background: #B9BCC2; }
+.login-wrap { background: #89AAE2 !important; }
+.login h2 { color: #00254F !important; text-transform: uppercase; }
+#totop, .bbar button.on { color: #547DB5; } #totop { background: #547DB5 !important; color: #fff; }
+.pal li .ic { background: #E3EBF8; color: #547DB5; } .pal li.on { background: #E3EBF8; }
+.gsearch kbd { background: #F4EEE1; }
+.star.on, .top h1 .star.on, h1 .star.on { -webkit-text-fill-color: #E0A33A !important; }
+.dtop .rt a { color: #547DB5 !important; }
+.ok { background: #E3F3EF !important; color: #2E7A69 !important; }
+/* charts: big enough to read, never taking over the screen */
+.msvg { max-width: 760px; }
+.msvg svg { max-height: 300px !important; }
+.frame { min-height: 0; }
+@media (max-width: 760px) { .msvg svg { max-height: 200px !important; } h1 { letter-spacing: .3px; } .mtbl td { white-space: normal !important; min-width: 84px; } .mtbl td.mck { min-width: 0; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.245) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.247) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.245'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.247'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -573,7 +714,7 @@ async function signIn() {
     if (!r.ok) { $('err').textContent = r.error; $('go').disabled = false; return; }
     if (r.need_code) { drawCode(r.token, u, ''); return; }
     S.token = r.token; S.name = r.name; S.user = u; S.role = r.role || ''; S.views = r.views || []; save();
-    go('dashboard', '');
+    go('mywork', '');
   } catch (e) {
     $('err').textContent = 'Could not reach GOOS. Check the internet and try again.';
     $('go').disabled = false;
@@ -601,7 +742,7 @@ function drawCode(tok, u, msg) {
       var r = await rpc('goos_m_code', {p_token: tok, p_code: c});
       if (!r.ok) { if (r.error === 'signin') { drawLogin('Please sign in again.'); return; } $('err').textContent = r.error; $('go').disabled = false; $('c').select(); return; }
       S.token = r.token; S.name = r.name; S.user = u; S.role = r.role || ''; S.views = r.views || []; save();
-      go('dashboard', '');
+      go('mywork', '');
     } catch (e) { $('err').textContent = 'Could not reach GOOS. Check the internet and try again.'; $('go').disabled = false; }
   };
   $('go').onclick = send;
@@ -922,7 +1063,7 @@ function uxConfetti() {
 }
 function uxPalette() {
   if (document.querySelector('.kbar-bg')) return;
-  var items = NAV.filter(function (n) { return RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || can(n[0])); })
+  var items = NAV.filter(function (n) { return RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || n[0] === 'mywork' || can(n[0])); })
     .map(function (n) { return {ic: n[2], t: n[1], s: (n[3] || 'Home').toLowerCase(), run: function () { go(n[0]); }}; });
   if (MORE[V.page]) items.unshift({ic: '\u2699', t: 'More tools on this page', s: 'this page', run: function () { var b = $('gmore'); if (b) b.click(); }});
   items.push({ic: '\u21bb', t: 'Refresh this page', s: 'action', run: function () { go(V.page, V.arg); }});
@@ -974,7 +1115,7 @@ document.addEventListener('click', function (e) { if (!(e.target.closest && e.ta
 })();
 
 /* ---------------------------------------------------------------- frame */
-var NAV = [['dashboard', 'Dashboard', '\u2302', ''],
+var NAV = [['mywork', 'My Work', '\u2713', ''], ['dashboard', 'Dashboard', '\u2302', ''],
   ['advisor', 'Strategy Advisor', '\u2605', 'MANAGEMENT'], ['approvals', 'For Approval', '\u2713', 'MANAGEMENT'],
   ['pricing', 'Pricing', '\u20b1', 'MANAGEMENT'],
   ['accounting', 'Accounting', '\u2211', 'FINANCE'],
@@ -1014,8 +1155,10 @@ var SECT_COL = {'': '#8C9BE0', 'MANAGEMENT': '#D9A441', 'FINANCE': '#4CB07A', 'O
 var EMBEDDED = {advisor: 1};
 function frame(inner) {
   var openS = {}; try { openS = JSON.parse(localStorage.getItem('goos_web_open') || '{}'); } catch (e) {}
-  var nav = SECT.map(function (sec) {
-    var items = NAV.filter(function (n) { return n[3] === sec && RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || can(n[0])); });
+  var favs = favList().map(function (k) { return NAV.filter(function (n) { return n[0] === k && navOk(n); })[0]; }).filter(Boolean);
+  var nav = (favs.length ? '<div class="sect"><div class="shead"><span style="color:#F2A100">\u2605</span><span>FAVORITES</span></div><div class="slist">' +
+    favs.map(function (n) { return '<button class="nav' + (V.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '"><span>' + n[2] + '</span>' + esc(n[1]) + '</button>'; }).join('') + '</div></div>' : '') + SECT.map(function (sec) {
+    var items = NAV.filter(function (n) { return n[3] === sec && RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || n[0] === 'mywork' || can(n[0])); });
     if (!items.length) return '';
     var here = items.some(function (n) { return n[0] === V.page; }), isOpen = !sec || here || openS[sec];
     var list = items.map(function (n) {
@@ -1027,10 +1170,11 @@ function frame(inner) {
   $('app').innerHTML = '<div class="mtop"><button id="burger" aria-label="Menu">\u2630</button><b>GOOS</b></div><div class="shell"><aside class="side" id="side"><div class="brand">GRAIN OLA<small>GOOS \u00b7 Grain Ola Operating System</small></div><div class="rule"></div><nav class="navs">' +
     nav + '</nav><div class="me"><b>' + esc(S.name) + '</b><span>' + esc(S.role) + '</span>' +
     '<button id="tfa" class="btn sm" style="width:100%;margin-bottom:6px">Two-step sign-in</button><button id="out">Sign out</button><div class="foot" style="color:#AEB6C8;margin-top:8px">GOOS Web ' + esc(CFG.version) + '</div></div></aside>' +
-    '<div class="mwrap"><div class="dtop"><span class="st" id="dstat">All good</span><button class="rf" id="drefresh">\u21bb  Refresh</button>' +
+    '<div class="mwrap"><div class="dtop"><span class="st" id="dstat">All good</span><div class="gsearch" id="gsearch">\u2315 Search tabs and actions<kbd>Ctrl K</kbd></div><button class="rf" id="drefresh">\u21bb  Refresh</button>' +
     '<span class="rt"><span id="donline">' + esc(S.name) + '</span>' + '<a data-go="calendar">Calendar</a>' + '</span></div>' +
-    '<main class="main" id="main">' + inner + '</main></div></div><button id="totop" title="Back to the top" style="position:fixed;right:18px;bottom:18px;display:none;border:0;border-radius:50%;width:42px;height:42px;background:#18233F;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:7">\u2191</button>';
+    '<main class="main" id="main">' + inner + '</main></div></div><button id="totop" title="Back to the top" style="position:fixed;right:18px;bottom:18px;display:none;border:0;border-radius:50%;width:42px;height:42px;background:#18233F;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:7">\u2191</button>' + bbarHtml();
   $('out').onclick = signOut;
+  consoleWire();
   $('drefresh').onclick = function () { var r = $('reload'); if (r) r.click(); else go(V.page, V.arg); };
   if ($('tfa')) $('tfa').onclick = function () { twoStep(); };
   $('totop').onclick = function () { window.scrollTo({top: 0, behavior: 'smooth'}); };
@@ -1058,9 +1202,92 @@ function wire(root) {
     el.onclick = function (e) { e.stopPropagation(); openOrder(el.getAttribute('data-order')); };
   });
 }
+/* ===== 3.99.246 GOOS Console helpers ===== */
+function navOk(n) { return RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || n[0] === 'mywork' || can(n[0])); }
+function favList() { try { return JSON.parse(localStorage.getItem('goos_fav_' + (S.user || S.name || '')) || '[]'); } catch (e) { return []; } }
+function favSave(a) { try { localStorage.setItem('goos_fav_' + (S.user || S.name || ''), JSON.stringify(a)); } catch (e) {} }
+function recentList() { try { return JSON.parse(localStorage.getItem('goos_recent') || '[]'); } catch (e) { return []; } }
+function recentAdd(k) { var r = recentList().filter(function (x) { return x !== k; }); r.unshift(k); try { localStorage.setItem('goos_recent', JSON.stringify(r.slice(0, 6))); } catch (e) {} }
+function bbarHtml() {
+  var b = [['dashboard', '\u2302', 'Home'], ['__search', '\u2315', 'Search'], ['mywork', '\u2713', 'My Work'], ['__fav', '\u2605', 'Favorites'], ['__menu', '\u2630', 'Menu']];
+  return '<nav class="bbar">' + b.filter(function (x) { return x[0].charAt(0) === '_' || x[0] === 'dashboard' || x[0] === 'mywork' || can(x[0]); }).map(function (x) {
+    return '<button data-bb="' + x[0] + '" class="' + (V.page === x[0] ? 'on' : '') + '"><b>' + x[1] + '</b>' + x[2] + '</button>'; }).join('') + '</nav>';
+}
+function consoleWire() {
+  recentAdd(V.page);
+  var gs = $('gsearch'); if (gs) gs.onclick = function () { palette(''); };
+  var st = $('favstar'); if (st) st.onclick = favToggle;
+  document.querySelectorAll('[data-bb]').forEach(function (b) { b.onclick = function (e) {
+    e.stopPropagation(); var k = b.getAttribute('data-bb');
+    if (k === '__search') palette(''); else if (k === '__fav') palette('', true);
+    else if (k === '__menu') $('side').classList.toggle('open'); else go(k);
+  }; });
+}
+function favToggle() {
+  var f = favList(), i = f.indexOf(V.page);
+  if (i >= 0) f.splice(i, 1); else f.unshift(V.page);
+  favSave(f); go(V.page, V.arg);
+}
+document.addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && S.token) { e.preventDefault(); palette(''); }
+  if (e.key === '/' && S.token && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !document.querySelector('.pal-bg, .mdlg')) { e.preventDefault(); palette(''); }
+});
+function palette(q, favOnly) {
+  var old = document.querySelector('.pal-bg'); if (old) old.remove();
+  var w = document.createElement('div'); w.className = 'pal-bg';
+  w.innerHTML = '<div class="pal"><input id="palq" placeholder="Go to a tab or do something... (Orders, payslip, approve, stock)" autocomplete="off"><ul id="pall"></ul></div>';
+  document.body.appendChild(w);
+  var acts = [];
+  // the page's own buttons are actions too: "+ New Order", "Approve & sign"...
+  document.querySelectorAll('#main .top .btns button[data-mb], #main .mirror button[data-mb]').forEach(function (b) {
+    var t = (b.textContent || '').trim(); if (t && !b.disabled && acts.length < 40) acts.push({t: t, b: b});
+  });
+  var hit = 0, items = [];
+  function draw() {
+    var v = ($('palq').value || '').toLowerCase().trim(), favs = favList(), rec = recentList();
+    var tabs = NAV.filter(navOk).filter(function (n) { return favOnly ? favs.indexOf(n[0]) >= 0 : true; });
+    var sc = function (n) { var l = n[1].toLowerCase(); return !v ? (favs.indexOf(n[0]) >= 0 ? 0 : rec.indexOf(n[0]) >= 0 ? 1 : 2) : l.indexOf(v) === 0 ? 0 : l.indexOf(v) >= 0 ? 1 : (n[3] || '').toLowerCase().indexOf(v) >= 0 ? 2 : 9; };
+    tabs = tabs.filter(function (n) { return sc(n) < 9; }).sort(function (a, b) { return sc(a) - sc(b); });
+    var a = favOnly ? [] : acts.filter(function (x) { return v && x.t.toLowerCase().indexOf(v) >= 0; });
+    items = a.map(function (x) { return {k: 'act', x: x}; }).concat(tabs.slice(0, 30).map(function (n) { return {k: 'tab', n: n}; }));
+    if (hit >= items.length) hit = 0;
+    var h = '', last = '';
+    items.forEach(function (it, i) {
+      var grp = it.k === 'act' ? 'On this page' : (!v && favs.indexOf(it.n[0]) >= 0 ? 'Favorites' : !v && rec.indexOf(it.n[0]) >= 0 ? 'Recent' : 'Tabs');
+      if (grp !== last) { h += '<div class="ph">' + grp + '</div>'; last = grp; }
+      h += it.k === 'act' ? '<li data-i="' + i + '" class="' + (i === hit ? 'on' : '') + '"><span class="ic">\u25b6</span>' + esc(it.x.t) + '<small>Action</small></li>'
+        : '<li data-i="' + i + '" class="' + (i === hit ? 'on' : '') + '"><span class="ic">' + it.n[2] + '</span>' + esc(it.n[1]) + '<small>' + esc((it.n[3] || '').toLowerCase()) + '</small></li>';
+    });
+    $('pall').innerHTML = h || '<div class="ph">' + (favOnly ? 'No favorites yet - open a tab and tap the \u2605 next to its name' : 'Nothing matches') + '</div>';
+    $('pall').querySelectorAll('li').forEach(function (li) { li.onclick = function () { pick(+li.getAttribute('data-i')); }; });
+  }
+  function pick(i) { var it = items[i]; if (!it) return; w.remove(); var sd = $('side'); if (sd) sd.classList.remove('open'); if (it.k === 'act') it.x.b.click(); else go(it.n[0]); }
+  $('palq').value = q || ''; draw(); $('palq').focus();
+  $('palq').oninput = function () { hit = 0; draw(); };
+  $('palq').onkeydown = function (e) {
+    if (e.key === 'ArrowDown') { hit = Math.min(hit + 1, items.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { hit = Math.max(hit - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === 'Enter') pick(hit);
+    else if (e.key === 'Escape') w.remove();
+  };
+  w.onclick = function (e) { if (e.target === w) w.remove(); };
+}
+/* status words in a table become coloured labels, like monday's status column */
+var ST_COL = [[/^(paid|approved|done|delivered|completed?|posted|active|ok|passed?|in stock|received|released|confirmed|signed|present)$/i, 'g'],
+  [/^(to do|pending|draft|waiting|for approval|partial|in progress|scheduled|for collection|on hold|due soon|low|preparing|packed|processing|open)$/i, 'y'],
+  [/^(overdue|rejected|cancell?ed|void(ed)?|failed?|expired|out of stock|absent|missing|unpaid|blocked|late|hold)$/i, 'r'],
+  [/^(new|sent|dispatched|in transit|out for delivery|ordered|requested|for delivery)$/i, 'b'],
+  [/^(later|inactive|closed|archived|none|n\/a)$/i, 'n']];
+function statusPills(root) {
+  root.querySelectorAll('.mtbl td').forEach(function (td) {
+    if (td.children.length || td.classList.contains('mck')) return;
+    var t = (td.textContent || '').trim(); if (!t || t.length > 22) return;
+    for (var i = 0; i < ST_COL.length; i++) if (ST_COL[i][0].test(t)) { td.innerHTML = '<span class="st-pill st-' + ST_COL[i][1] + '">' + esc(t) + '</span>'; return; }
+  });
+}
 function head(crumb, title, btns) {
   var nv = NAV.filter(function (n) { return n[0] === V.page; })[0];
-  return '<div class="top"><div class="tl"><span class="ibox">' + (nv ? nv[2] : '\u25a3') + '</span><div><h1>' + esc(title) + '</h1><div class="crumb">' + crumb + '</div></div></div><div class="btns">' + (btns || '') +
+  return '<div class="top"><div class="tl"><span class="ibox">' + (nv ? nv[2] : '\u25a3') + '</span><div><h1>' + esc(title) + '<button class="star' + (favList().indexOf(V.page) >= 0 ? ' on' : '') + '" id="favstar" title="Add to Favorites">\u2605</button></h1><div class="crumb">' + crumb + '</div></div></div><div class="btns">' + (btns || '') +
     '<button class="btn" id="reload">\u21bb Refresh</button></div></div>';
 }
 function kpi(l, v, s, go, arg) {
@@ -4115,7 +4342,16 @@ function mirSvg(n) {
       });
     }
   });
-  return '<div class="msvg"><svg' + (n.click ? ' data-mcv="' + n.id + '" data-w="' + n.w + '" data-h="' + n.h + '" class="mclick"' : '') + ' viewBox="0 0 ' + n.w + ' ' + n.h + '" preserveAspectRatio="xMidYMid meet" style="' + (n.bg ? 'background:' + esc(mirCol(n.bg)) + ';' : '') + '">' + out.join('') + '</svg></div>';
+  // 3.99.247 - frame the chart on what is drawn, not on the whole canvas,
+  // so a chart is just big enough to read instead of a tall empty box
+  var bx = [1e9, 1e9, -1e9, -1e9];
+  n.items.forEach(function (it) { var p = it.p || [], m = it.t === 'text' ? (it.size || 9) * 1.4 * (String(it.text).length > 0 ? 1 : 0) : 0;
+    for (var q = 0; q + 1 < p.length; q += 2) { var tw = it.t === 'text' ? String(it.text).length * (it.size || 9) * 0.75 : 0;
+      bx[0] = Math.min(bx[0], p[q] - tw - 2); bx[1] = Math.min(bx[1], p[q + 1] - m); bx[2] = Math.max(bx[2], p[q] + tw + 2); bx[3] = Math.max(bx[3], p[q + 1] + m); } });
+  var vb = bx[2] > bx[0] ? [Math.max(0, bx[0] - 8), Math.max(0, bx[1] - 8), 0, 0] : [0, 0, n.w, n.h];
+  if (bx[2] > bx[0]) { vb[2] = Math.min(n.w, bx[2] + 8) - vb[0]; vb[3] = Math.min(n.h, bx[3] + 8) - vb[1]; }
+  vb = vb.map(function (v) { return Math.round(v); });
+  return '<div class="msvg"><svg' + (n.click ? ' data-mcv="' + n.id + '" data-vb="' + vb.join(',') + '" class="mclick"' : '') + ' viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet" style="width:' + Math.max(360, Math.round(vb[2] * 1.4)) + 'px;max-width:100%;height:auto;' + (n.bg ? 'background:' + esc(mirCol(n.bg)) + ';' : '') + '">' + out.join('') + '</svg></div>';
 }
 function mirKids(n) { return (n.kids || []).map(mirNode).join(''); }
 function mirNode(n) {
@@ -4165,6 +4401,7 @@ function mirDraw(d) {
   $('main').innerHTML = head(esc(hd.sub || ''), hd.title, (hd.kids || []).map(mirNode).join('')) + '<div class="mirror">' + mirKids(p) + '</div>';
   var r = $('reload'); if (r) r.onclick = function () { MIR.path = []; mirSend([], false); };
   mirWire($('main'), null);
+  statusPills($('main'));
   addMore(V.page);
   var old = document.querySelectorAll('.mdlg'); old.forEach(function (x) { x.remove(); });
   (d.dialogs || []).forEach(function (g, i) {
@@ -4220,9 +4457,9 @@ function mirWire(root, dlg) {
   });
   root.querySelectorAll('svg[data-mcv]').forEach(function (sv) {
     sv.onclick = function (e) {
-      var r = sv.getBoundingClientRect(), w = Number(sv.getAttribute('data-w')), h = Number(sv.getAttribute('data-h'));
+      var r = sv.getBoundingClientRect(), vb = (sv.getAttribute('data-vb') || '0,0,1,1').split(',').map(Number), w = vb[2], h = vb[3];
       var k = Math.min(r.width / w, r.height / h), ox = (r.width - w * k) / 2, oy = (r.height - h * k) / 2;
-      var x = (e.clientX - r.left - ox) / k, y = (e.clientY - r.top - oy) / k;
+      var x = vb[0] + (e.clientX - r.left - ox) / k, y = vb[1] + (e.clientY - r.top - oy) / k;
       mirSend([{set: dlg ? mirVals(root) : {}, click_at: [sv.getAttribute('data-mcv'), Math.round(x), Math.round(y)]}], false);
     };
   });
@@ -4461,7 +4698,7 @@ window.addEventListener('hashchange', function () {
   var h = location.hash.replace(/^#/, ''), i = h.indexOf(':'), p0 = i < 0 ? h : h.slice(0, i), p1 = i < 0 ? '' : h.slice(i + 1);
   if (S.token && p0 && (p0 !== V.page || p1 !== V.arg)) { V.q = ''; go(p0, p1); }
 });
-if (S.token) { var h0 = location.hash.replace(/^#/, ''), i0 = h0.indexOf(':'); go((i0 < 0 ? h0 : h0.slice(0, i0)) || 'dashboard', i0 < 0 ? '' : h0.slice(i0 + 1)); } else drawLogin('');
+if (S.token) { var h0 = location.hash.replace(/^#/, ''), i0 = h0.indexOf(':'); go((i0 < 0 ? h0 : h0.slice(0, i0)) || 'mywork', i0 < 0 ? '' : h0.slice(i0 + 1)); } else drawLogin('');
 </script>
 </body>
 </html>
