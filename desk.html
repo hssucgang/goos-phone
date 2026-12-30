@@ -619,18 +619,18 @@ th, .card table thead th, .card table tr:first-child th { background: #F4EEE1 !i
 .msvg { max-width: 760px; }
 .msvg svg { max-height: 300px !important; }
 .frame { min-height: 0; }
-@media (max-width: 760px) { .msvg svg { max-height: 200px !important; } h1 { letter-spacing: .3px; } .mtbl td { white-space: normal !important; min-width: 84px; } .mtbl td.mck { min-width: 0; } }
+@media (max-width: 760px) { .msvg svg { max-height: 200px !important; } h1 { letter-spacing: .3px; } .mtbl td { white-space: normal !important; } .mtbl td, .mtbl th { padding-left: 6px !important; padding-right: 6px !important; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* GOOS Web (3.99.247) - the laptop-browser face of GOOS. It reads the
+/* GOOS Web (3.99.249) - the laptop-browser face of GOOS. It reads the
    SAME server functions as the phone app (goos_m_*), so it shows exactly what
    GOOS shows and needs nothing new on the server. Changes that move stock or
    money stay in desktop GOOS for now: those rules live there once, and a
    second copy here would drift. */
-var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.247'};
+var CFG = {url: 'https://gfgavltifdkyzvmhyyim.supabase.co', key: 'sb_publishable_CQ1ChWjD5ZPNlZZXCK71FA_704f-xRp', version: '3.99.249'};
 var PESO = '\u20b1';
 var S = {token: '', name: '', user: '', role: '', views: []};
 var V = {page: 'dashboard', arg: '', agent: '', q: '', cache: {}};
@@ -1202,6 +1202,22 @@ function wire(root) {
     el.onclick = function (e) { e.stopPropagation(); openOrder(el.getAttribute('data-order')); };
   });
 }
+/* 3.99.249 - times shown in 12-hour form everywhere on screen (records keep
+   24-hour time; typing boxes are left alone) */
+var T24 = /(^|[^\d:.])([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?![\d:]|\s?[AaPp][Mm])/g;
+function t12(s) { return String(s).replace(T24, function (m, pre, h, mi, se) { h = +h; return pre + (h % 12 || 12) + ':' + mi + (se ? ':' + se : '') + (h < 12 ? ' AM' : ' PM'); }); }
+function t12Dom(root) {
+  if (!root || !document.createTreeWalker) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, todo = [];
+  while ((n = w.nextNode())) { var p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName)) continue; if (/\d:\d\d/.test(n.nodeValue)) todo.push(n); }
+  todo.forEach(function (x) { var v = t12(x.nodeValue); if (v !== x.nodeValue) x.nodeValue = v; });
+}
+(function () {
+  var busy = false;
+  var mo = new MutationObserver(function () { if (busy) return; busy = true; requestAnimationFrame(function () { try { t12Dom(document.body); } finally { busy = false; } }); });
+  function start() { if (document.body) { mo.observe(document.body, {childList: true, subtree: true}); t12Dom(document.body); } else setTimeout(start, 50); }
+  start();
+})();
 /* ===== 3.99.246 GOOS Console helpers ===== */
 function navOk(n) { return RETIRED.indexOf(n[0]) < 0 && (n[0] === 'dashboard' || n[0] === 'docs' || n[0] === 'mywork' || can(n[0])); }
 function favList() { try { return JSON.parse(localStorage.getItem('goos_fav_' + (S.user || S.name || '')) || '[]'); } catch (e) { return []; } }
